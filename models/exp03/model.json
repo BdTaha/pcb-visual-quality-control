@@ -1,0 +1,63 @@
+{
+  "model_version": "exp03-padim-r18-448-v1",
+  "complete": true,
+  "method": "high_resolution_patch_distribution",
+  "input_size": 448,
+  "patch_grid": 56,
+  "features": 100,
+  "regularization": 0.01,
+  "seed": 42,
+  "smoothing_sigma": 0.5,
+  "image_score": "maximum patch score",
+  "fusion": "maximum",
+  "backbone_sha256": "3a54f6b130d48b4da8880e0d585f918f9ceb301601ab44663ad49077aff55f5f",
+  "categories": {
+    "pcb1": {
+      "threshold": 1.253635044997174,
+      "pixel_threshold": 9.306658744812012,
+      "patch_scale": 20.295040130615234,
+      "rgb_scale": 0.0011485667200759053,
+      "artifact_sha256": "78b659ce1b9e55dd0c3911c96e62d34368ca39d83e08e210cf4c12592d6d005c",
+      "train_images": 814,
+      "calibration_images": 90
+    },
+    "pcb2": {
+      "threshold": 0.9235379075643234,
+      "pixel_threshold": 11.274739265441895,
+      "patch_scale": 19.395902633666992,
+      "rgb_scale": 0.0008965903543867171,
+      "artifact_sha256": "6801bea125f8c7cf080f94cc33a9358523a7ab9419116c63f1a8c2bdb6ab8648",
+      "train_images": 811,
+      "calibration_images": 90
+    },
+    "pcb3": {
+      "threshold": 0.8120865723697946,
+      "pixel_threshold": 10.336770057678223,
+      "patch_scale": 22.427091598510742,
+      "rgb_scale": 0.0009009806090034544,
+      "artifact_sha256": "e50a775a196876ac5e050bf09d70cc2f452e1f9b252168c634e2de05a938d6f9",
+      "train_images": 815,
+      "calibration_images": 90
+    },
+    "pcb4": {
+      "threshold": 1.4122751813889562,
+      "pixel_threshold": 9.993743896484375,
+      "patch_scale": 17.972620010375977,
+      "rgb_scale": 0.0007973795873112977,
+      "artifact_sha256": "d07b99216f2f10f4b9a6fe85a2363b5f5f698fa0c3fa46cff3c66363bb3422d5",
+      "train_images": 814,
+      "calibration_images": 90
+    }
+  },
+  "source_sha256": {
+    "app/highres.py": "5a61c09fa91e22f08fc50d2d15bc380f592eccaef3c19553be6000fe8361aef2",
+    "scripts/improve_model.py": "ab048380eaa9b174c50a4ae94e7a5f72c3571a3e2fe15230e5fbcf2f2109066d"
+  },
+  "manifest_sha256": "fea4abd8b68358110c7360a4bba525aa87e002534380e30c3f4ee64752ca91b3",
+  "protocol_sha256": "36262d5ba6b2dbe8ebb28f99d2ab3ea131baa13b6895ca37f31a011108a2806e",
+  "created_utc": "2026-12-11T17:24:27.588793+00:00",
+  "fit_seconds": 519.3572648000008,
+  "normal_quantile": 0.85,
+  "threshold_rule": "Per-category higher quantile of development normals; selected using only 160 development cases",
+  "threshold_calibration_images_per_category": 20
+}

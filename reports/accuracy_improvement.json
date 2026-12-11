@@ -1,0 +1,193 @@
+{
+  "version": "1.1.0",
+  "selected_image_detector": "exp01-rgb32-v1",
+  "localization_detector": "exp02-padim-r18-v1",
+  "reason": "The higher-resolution candidate improves on EXP02 but does not beat EXP01 and exceeds the normal false-rejection target. Deploy the better frozen image detector with separate existing localization, without changing either original model or thresholds.",
+  "comparison_799_historical_images": {
+    "exp01": {
+      "images": 799,
+      "auroc": 0.8946867167919799,
+      "average_precision": 0.9028948432858437,
+      "recall": 0.681704260651629,
+      "precision": 0.8774193548387097,
+      "f1": 0.767277856135402,
+      "false_rejection_rate": 0.095,
+      "confusion_matrix_tn_fp_fn_tp": [
+        362,
+        38,
+        127,
+        272
+      ],
+      "per_category": {
+        "pcb1": {
+          "images": 200,
+          "auroc": 0.8361,
+          "average_precision": 0.8520099043702152,
+          "recall": 0.58,
+          "precision": 0.8529411764705882,
+          "f1": 0.6904761904761905,
+          "false_rejection_rate": 0.1,
+          "confusion_matrix_tn_fp_fn_tp": [
+            90,
+            10,
+            42,
+            58
+          ]
+        },
+        "pcb2": {
+          "images": 200,
+          "auroc": 0.9645,
+          "average_precision": 0.9697890725028839,
+          "recall": 0.85,
+          "precision": 0.9239130434782609,
+          "f1": 0.8854166666666666,
+          "false_rejection_rate": 0.07,
+          "confusion_matrix_tn_fp_fn_tp": [
+            93,
+            7,
+            15,
+            85
+          ]
+        },
+        "pcb3": {
+          "images": 200,
+          "auroc": 0.7964,
+          "average_precision": 0.785337205841302,
+          "recall": 0.39,
+          "precision": 0.78,
+          "f1": 0.52,
+          "false_rejection_rate": 0.11,
+          "confusion_matrix_tn_fp_fn_tp": [
+            89,
+            11,
+            61,
+            39
+          ]
+        },
+        "pcb4": {
+          "images": 199,
+          "auroc": 0.9692929292929293,
+          "average_precision": 0.9631302168506144,
+          "recall": 0.9090909090909091,
+          "precision": 0.9,
+          "f1": 0.9045226130653267,
+          "false_rejection_rate": 0.1,
+          "confusion_matrix_tn_fp_fn_tp": [
+            90,
+            10,
+            9,
+            90
+          ]
+        }
+      },
+      "accuracy": 0.7934918648310388
+    },
+    "exp02": {
+      "images": 799,
+      "auroc": 0.805670426065163,
+      "average_precision": 0.828299291204202,
+      "recall": 0.5037593984962406,
+      "precision": 0.8739130434782608,
+      "f1": 0.6391096979332274,
+      "false_rejection_rate": 0.0725,
+      "confusion_matrix_tn_fp_fn_tp": [
+        371,
+        29,
+        198,
+        201
+      ],
+      "per_category": {
+        "pcb1": {
+          "images": 200,
+          "auroc": 0.8657999999999999,
+          "average_precision": 0.8507131654209603,
+          "recall": 0.61,
+          "precision": 0.8356164383561644,
+          "f1": 0.7052023121387283,
+          "false_rejection_rate": 0.12,
+          "confusion_matrix_tn_fp_fn_tp": [
+            88,
+            12,
+            39,
+            61
+          ]
+        },
+        "pcb2": {
+          "images": 200,
+          "auroc": 0.8202,
+          "average_precision": 0.8198285108461879,
+          "recall": 0.27,
+          "precision": 0.8709677419354839,
+          "f1": 0.4122137404580153,
+          "false_rejection_rate": 0.04,
+          "confusion_matrix_tn_fp_fn_tp": [
+            96,
+            4,
+            73,
+            27
+          ]
+        },
+        "pcb3": {
+          "images": 200,
+          "auroc": 0.7156000000000001,
+          "average_precision": 0.7278327155034947,
+          "recall": 0.23,
+          "precision": 0.7666666666666667,
+          "f1": 0.35384615384615387,
+          "false_rejection_rate": 0.07,
+          "confusion_matrix_tn_fp_fn_tp": [
+            93,
+            7,
+            77,
+            23
+          ]
+        },
+        "pcb4": {
+          "images": 199,
+          "auroc": 0.9703030303030303,
+          "average_precision": 0.9622762417163351,
+          "recall": 0.9090909090909091,
+          "precision": 0.9375,
+          "f1": 0.9230769230769231,
+          "false_rejection_rate": 0.06,
+          "confusion_matrix_tn_fp_fn_tp": [
+            94,
+            6,
+            9,
+            90
+          ]
+        }
+      },
+      "accuracy": 0.7158948685857321
+    }
+  },
+  "exp03_regression_report": "reports/exp03_regression.json",
+  "limitations": [
+    "These 799 images have already been evaluated; this is a historical comparison, not a new independent holdout.",
+    "The 90% defect-recall target remains unmet.",
+    "EXP02 heatmaps are separate visual aids and do not explain the EXP01 RGB decision."
+  ],
+  "source_sha256": {
+    "app/decision.py": "901a10da06c69659aec751cbe4376f5b9f38aa19c4fb45bc56ce11e07786abcf",
+    "app/main.py": "fbfb5aeba483229c4b0aaec96d171c56ef0b7c7c601c937780c18c18fcda1489",
+    "app/localization.py": "2d949e65458d8e23be1ee24c66a922e5892f606fefd46f22842fdbba1015cb64"
+  },
+  "automatic_workflow_historical_799": {
+    "images": 799,
+    "auroc": 0.8946867167919799,
+    "average_precision": 0.9028948432858437,
+    "recall": 0.681704260651629,
+    "precision": 0.8774193548387097,
+    "f1": 0.767277856135402,
+    "false_rejection_rate": 0.095,
+    "confusion_matrix_tn_fp_fn_tp": [
+      362,
+      38,
+      127,
+      272
+    ],
+    "accuracy": 0.7934918648310388,
+    "category_accuracy": 1.0
+  },
+  "automatic_measure_protocol": "639 saved automatic-category RGB scores from the frozen EXP03 regression pass plus direct unchanged RGB category/scoring inference on the 160 development images. These are already-evaluated historical images, not an independent holdout."
+}

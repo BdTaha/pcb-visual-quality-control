@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>PCB Quality Inspection</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <header><a href="/" class="brand">QC / PCB</a><span>Visual quality control</span><a href="/docs">API documentation</a></header>
+  <main>
+    <p class="eyebrow">INSPECTION WORKSPACE</p>
+    <h1>A closer look at every board.</h1>
+    <p class="intro">Upload a board image to estimate its category and compare it with normal references.</p>
+    <aside class="notice"><strong>Experimental inspection · Human decision required</strong><br>Scores are not defect probabilities. Review the evaluation report before interpreting results. Batch metadata is simulated.<p id="model-status" role="status">Checking model availability…</p></aside>
+    <div class="workspace">
+      <section class="panel">
+        <h2>Inspect a board</h2>
+        <form id="inspection-form">
+          <label class="category" for="category">PCB category
+            <select id="category" name="category" required>
+              <option value="auto" selected>Identify automatically</option>
+              <option value="pcb1">PCB1</option><option value="pcb2">PCB2</option>
+              <option value="pcb3">PCB3</option><option value="pcb4">PCB4</option>
+            </select>
+          </label>
+          <p class="muted">Automatic selection estimates PCB1–PCB4. Choose a known category manually to override it. Other objects are not supported.</p>
+          <label class="category" for="upload-batch">Simulated batch<select id="upload-batch"><option value="">Unassigned / local demonstration</option></select></label>
+          <label class="upload" for="image"><strong>Choose a PCB image</strong><span>JPEG or PNG · up to 5 MiB · 16 million pixels</span><input id="image" name="file" type="file" accept="image/jpeg,image/png" required></label>
+          <p id="filename">No image selected</p>
+          <img id="preview" alt="Selected PCB image preview" hidden>
+          <button id="submit" type="submit">Inspect board</button>
+        </form>
+      </section>
+      <section class="panel" aria-labelledby="result-title">
+        <h2 id="result-title">Inspection result</h2>
+        <div id="result" aria-live="polite"><p class="muted">Your inspection result will appear here.</p></div>
+      </section>
+    </div>
+    <section class="panel history" aria-labelledby="quality-title">
+      <h2 id="quality-title">Quality monitoring</h2>
+      <p class="muted">Simulated batches only. Human rejection rates and model alerts are distinct signals; repeated uploads may represent the same physical board.</p>
+      <form id="batch-form" class="inline-controls"><label class="category" for="batch-name">Create a simulated batch<input id="batch-name" maxlength="80" required placeholder="e.g. Demo batch A"></label><button type="submit">Create batch</button></form>
+      <p id="batch-status" role="status"></p>
+      <form id="quality-form" class="quality-controls">
+        <label class="category" for="quality-batch">Batch<select id="quality-batch"><option value="">All inspections</option></select></label>
+        <label class="category" for="quality-category">Category<select id="quality-category"><option value="">All categories</option><option>pcb1</option><option>pcb2</option><option>pcb3</option><option>pcb4</option></select></label>
+        <label class="category" for="quality-minimum">Minimum samples / category<input id="quality-minimum" type="number" min="2" max="1000" value="10" required></label>
+        <label class="category" for="quality-limit">Rate alert limit (%)<input id="quality-limit" type="number" min="1" max="100" value="20" required></label>
+        <label class="category" for="quality-increase">Increase alert (percentage points)<input id="quality-increase" type="number" min="1" max="100" value="10" required></label>
+        <button type="submit">Refresh statistics</button>
+      </form>
+      <p id="quality-status" role="status">Loading statistics…</p>
+      <div id="quality-cards" class="metric-grid"></div>
+      <div id="quality-alerts" aria-live="polite"></div>
+      <div class="table-scroll"><table><caption>Per-category totals for the selected scope</caption><thead><tr><th>Category</th><th>Inspections</th><th>Accepted</th><th>Rejected</th><th>Further review</th><th>Pending</th><th>Model alerts / scored</th></tr></thead><tbody id="quality-category-body"></tbody></table></div>
+      <div class="table-scroll"><table><caption>Simulated batches, newest first</caption><thead><tr><th>Batch</th><th>Total</th><th>Human rejection rate</th><th>Model alert rate</th><th>Alerts</th></tr></thead><tbody id="quality-batch-body"></tbody></table></div>
+    </section>
+    <section class="panel history" aria-labelledby="history-title">
+      <div class="history-header"><h2 id="history-title">Inspection history</h2><button id="refresh-history" type="button">Refresh</button></div>
+      <label class="category" for="history-category">Filter by category
+        <select id="history-category"><option value="">All categories</option><option value="pcb1">PCB1</option><option value="pcb2">PCB2</option><option value="pcb3">PCB3</option><option value="pcb4">PCB4</option></select>
+      </label>
+      <p id="history-status" role="status">Loading saved inspections…</p>
+      <div class="table-scroll"><table id="history-table" hidden>
+        <caption class="muted">Newest first. Model results and human decisions are shown separately.</caption>
+        <thead><tr><th scope="col">Recorded</th><th scope="col">Category</th><th scope="col">Score / threshold</th><th scope="col">Model result</th><th scope="col">Human decision</th><th scope="col">Model</th><th scope="col">Details</th></tr></thead>
+        <tbody id="history-body"></tbody>
+      </table></div>
+      <div class="pagination"><button id="history-previous" type="button" disabled>Previous</button><button id="history-next" type="button" disabled>Next</button></div>
+    </section>
+    <p class="footnote">Inspection results are saved locally. Uploaded images and filenames are not saved. No production equipment is connected.</p>
+  </main>
+</body>
+</html>

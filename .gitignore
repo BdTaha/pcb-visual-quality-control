@@ -1,0 +1,16 @@
+data/archives/
+data/raw/
+__pycache__/
+.venv/
+.mypy_cache/
+.ruff_cache/
+tmp/
+data/runtime/
+.env
+models/**/*.npz
+models/**/*.pt
+models/cache/
+.pytest-runtime/
+.pytest_cache/
+.coverage
+output/*.zip

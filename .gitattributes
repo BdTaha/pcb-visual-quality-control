@@ -1,0 +1,11 @@
+# Frozen experiment hashes require byte-identical files on every platform.
+* -text
+* whitespace=trailing-space,space-before-tab,cr-at-eol
+*.pdf binary
+*.pptx binary
+*.png binary
+*.jpg binary
+*.JPG binary
+*.npz binary
+*.pt binary
+*.zip binary

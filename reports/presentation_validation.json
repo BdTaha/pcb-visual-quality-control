@@ -1,0 +1,10 @@
+{
+  "version": "1.1.0",
+  "sha256": "5413a1279d74100b224e3e13c9447baf2633dc2fe5a21dbe4ff757c46fa7cfa2",
+  "slide_count": 12,
+  "package_integrity": "pass",
+  "layout_findings": 0,
+  "first_party_import": true,
+  "all_slides_visually_reviewed": true,
+  "native_powerpoint_execution_verified": false
+}

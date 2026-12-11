@@ -1,0 +1,793 @@
+{
+  "created_utc": "2026-12-11T17:34:13.951831+00:00",
+  "winner": {
+    "fusion": "maximum",
+    "quantile": 0.99,
+    "thresholds": {
+      "pcb1": 1.3525805215307705,
+      "pcb2": 4.82501385254658,
+      "pcb3": 1.709951766711595,
+      "pcb4": 2.2554904318069284
+    },
+    "metrics": {
+      "images": 160,
+      "auroc": 0.8450000000000001,
+      "average_precision": 0.8584795856864962,
+      "recall": 0.325,
+      "precision": 0.9285714285714286,
+      "f1": 0.48148148148148145,
+      "false_rejection_rate": 0.025,
+      "confusion_matrix_tn_fp_fn_tp": [
+        78,
+        2,
+        54,
+        26
+      ]
+    },
+    "per_category": {
+      "pcb1": {
+        "images": 40,
+        "auroc": 0.875,
+        "average_precision": 0.8628871816607884,
+        "recall": 0.45,
+        "precision": 0.8181818181818182,
+        "f1": 0.5806451612903226,
+        "false_rejection_rate": 0.1,
+        "confusion_matrix_tn_fp_fn_tp": [
+          18,
+          2,
+          11,
+          9
+        ]
+      },
+      "pcb2": {
+        "images": 40,
+        "auroc": 0.9775,
+        "average_precision": 0.9774883063273156,
+        "recall": 0.2,
+        "precision": 1.0,
+        "f1": 0.3333333333333333,
+        "false_rejection_rate": 0.0,
+        "confusion_matrix_tn_fp_fn_tp": [
+          20,
+          0,
+          16,
+          4
+        ]
+      },
+      "pcb3": {
+        "images": 40,
+        "auroc": 0.9025,
+        "average_precision": 0.9141938952872457,
+        "recall": 0.15,
+        "precision": 1.0,
+        "f1": 0.2608695652173913,
+        "false_rejection_rate": 0.0,
+        "confusion_matrix_tn_fp_fn_tp": [
+          20,
+          0,
+          17,
+          3
+        ]
+      },
+      "pcb4": {
+        "images": 40,
+        "auroc": 0.9524999999999999,
+        "average_precision": 0.9498283976608786,
+        "recall": 0.5,
+        "precision": 1.0,
+        "f1": 0.6666666666666666,
+        "false_rejection_rate": 0.0,
+        "confusion_matrix_tn_fp_fn_tp": [
+          20,
+          0,
+          10,
+          10
+        ]
+      }
+    }
+  },
+  "candidates": [
+    {
+      "fusion": "patch_only",
+      "quantile": 0.9,
+      "thresholds": {
+        "pcb1": 0.861865564657722,
+        "pcb2": 0.9182865755554679,
+        "pcb3": 0.9394968896320075,
+        "pcb4": 0.886756196042611
+      },
+      "metrics": {
+        "images": 160,
+        "auroc": 0.7820312500000001,
+        "average_precision": 0.748361574679832,
+        "recall": 0.4875,
+        "precision": 0.7647058823529411,
+        "f1": 0.5954198473282443,
+        "false_rejection_rate": 0.15,
+        "confusion_matrix_tn_fp_fn_tp": [
+          68,
+          12,
+          41,
+          39
+        ]
+      },
+      "per_category": {
+        "pcb1": {
+          "images": 40,
+          "auroc": 0.6875,
+          "average_precision": 0.6414649422044545,
+          "recall": 0.45,
+          "precision": 0.6,
+          "f1": 0.5142857142857142,
+          "false_rejection_rate": 0.3,
+          "confusion_matrix_tn_fp_fn_tp": [
+            14,
+            6,
+            11,
+            9
+          ]
+        },
+        "pcb2": {
+          "images": 40,
+          "auroc": 0.8475,
+          "average_precision": 0.8294086180604219,
+          "recall": 0.35,
+          "precision": 0.7777777777777778,
+          "f1": 0.4827586206896552,
+          "false_rejection_rate": 0.1,
+          "confusion_matrix_tn_fp_fn_tp": [
+            18,
+            2,
+            13,
+            7
+          ]
+        },
+        "pcb3": {
+          "images": 40,
+          "auroc": 0.7424999999999999,
+          "average_precision": 0.8026211877682466,
+          "recall": 0.3,
+          "precision": 1.0,
+          "f1": 0.46153846153846156,
+          "false_rejection_rate": 0.0,
+          "confusion_matrix_tn_fp_fn_tp": [
+            20,
+            0,
+            14,
+            6
+          ]
+        },
+        "pcb4": {
+          "images": 40,
+          "auroc": 0.8599999999999999,
+          "average_precision": 0.7954187905299259,
+          "recall": 0.85,
+          "precision": 0.8095238095238095,
+          "f1": 0.8292682926829268,
+          "false_rejection_rate": 0.2,
+          "confusion_matrix_tn_fp_fn_tp": [
+            16,
+            4,
+            3,
+            17
+          ]
+        }
+      }
+    },
+    {
+      "fusion": "patch_only",
+      "quantile": 0.95,
+      "thresholds": {
+        "pcb1": 1.0,
+        "pcb2": 1.0,
+        "pcb3": 1.0,
+        "pcb4": 1.0
+      },
+      "metrics": {
+        "images": 160,
+        "auroc": 0.78765625,
+        "average_precision": 0.7581701740982085,
+        "recall": 0.3625,
+        "precision": 0.8285714285714286,
+        "f1": 0.5043478260869565,
+        "false_rejection_rate": 0.075,
+        "confusion_matrix_tn_fp_fn_tp": [
+          74,
+          6,
+          51,
+          29
+        ]
+      },
+      "per_category": {
+        "pcb1": {
+          "images": 40,
+          "auroc": 0.6875,
+          "average_precision": 0.6414649422044545,
+          "recall": 0.3,
+          "precision": 0.75,
+          "f1": 0.42857142857142855,
+          "false_rejection_rate": 0.1,
+          "confusion_matrix_tn_fp_fn_tp": [
+            18,
+            2,
+            14,
+            6
+          ]
+        },
+        "pcb2": {
+          "images": 40,
+          "auroc": 0.8475,
+          "average_precision": 0.8294086180604219,
+          "recall": 0.2,
+          "precision": 0.8,
+          "f1": 0.32,
+          "false_rejection_rate": 0.05,
+          "confusion_matrix_tn_fp_fn_tp": [
+            19,
+            1,
+            16,
+            4
+          ]
+        },
+        "pcb3": {
+          "images": 40,
+          "auroc": 0.7424999999999999,
+          "average_precision": 0.8026211877682466,
+          "recall": 0.2,
+          "precision": 1.0,
+          "f1": 0.3333333333333333,
+          "false_rejection_rate": 0.0,
+          "confusion_matrix_tn_fp_fn_tp": [
+            20,
+            0,
+            16,
+            4
+          ]
+        },
+        "pcb4": {
+          "images": 40,
+          "auroc": 0.8599999999999999,
+          "average_precision": 0.7954187905299259,
+          "recall": 0.75,
+          "precision": 0.8333333333333334,
+          "f1": 0.7894736842105263,
+          "false_rejection_rate": 0.15,
+          "confusion_matrix_tn_fp_fn_tp": [
+            17,
+            3,
+            5,
+            15
+          ]
+        }
+      }
+    },
+    {
+      "fusion": "patch_only",
+      "quantile": 0.975,
+      "thresholds": {
+        "pcb1": 1.0877330705874546,
+        "pcb2": 1.0397439718738417,
+        "pcb3": 1.0431460280458282,
+        "pcb4": 1.1488373608392979
+      },
+      "metrics": {
+        "images": 160,
+        "auroc": 0.7940625,
+        "average_precision": 0.7663241407140845,
+        "recall": 0.2375,
+        "precision": 0.76,
+        "f1": 0.3619047619047619,
+        "false_rejection_rate": 0.075,
+        "confusion_matrix_tn_fp_fn_tp": [
+          74,
+          6,
+          61,
+          19
+        ]
+      },
+      "per_category": {
+        "pcb1": {
+          "images": 40,
+          "auroc": 0.6875,
+          "average_precision": 0.6414649422044545,
+          "recall": 0.1,
+          "precision": 0.5,
+          "f1": 0.16666666666666666,
+          "false_rejection_rate": 0.1,
+          "confusion_matrix_tn_fp_fn_tp": [
+            18,
+            2,
+            18,
+            2
+          ]
+        },
+        "pcb2": {
+          "images": 40,
+          "auroc": 0.8475,
+          "average_precision": 0.8294086180604219,
+          "recall": 0.2,
+          "precision": 0.8,
+          "f1": 0.32,
+          "false_rejection_rate": 0.05,
+          "confusion_matrix_tn_fp_fn_tp": [
+            19,
+            1,
+            16,
+            4
+          ]
+        },
+        "pcb3": {
+          "images": 40,
+          "auroc": 0.7424999999999999,
+          "average_precision": 0.8026211877682466,
+          "recall": 0.2,
+          "precision": 1.0,
+          "f1": 0.3333333333333333,
+          "false_rejection_rate": 0.0,
+          "confusion_matrix_tn_fp_fn_tp": [
+            20,
+            0,
+            16,
+            4
+          ]
+        },
+        "pcb4": {
+          "images": 40,
+          "auroc": 0.8599999999999999,
+          "average_precision": 0.7954187905299259,
+          "recall": 0.45,
+          "precision": 0.75,
+          "f1": 0.5625,
+          "false_rejection_rate": 0.15,
+          "confusion_matrix_tn_fp_fn_tp": [
+            17,
+            3,
+            11,
+            9
+          ]
+        }
+      }
+    },
+    {
+      "fusion": "patch_only",
+      "quantile": 0.99,
+      "thresholds": {
+        "pcb1": 1.3525805215307705,
+        "pcb2": 1.3989150793895078,
+        "pcb3": 1.1884649550464759,
+        "pcb4": 1.3791892010350606
+      },
+      "metrics": {
+        "images": 160,
+        "auroc": 0.7871874999999999,
+        "average_precision": 0.7597939871857846,
+        "recall": 0.0875,
+        "precision": 0.7777777777777778,
+        "f1": 0.15730337078651685,
+        "false_rejection_rate": 0.025,
+        "confusion_matrix_tn_fp_fn_tp": [
+          78,
+          2,
+          73,
+          7
+        ]
+      },
+      "per_category": {
+        "pcb1": {
+          "images": 40,
+          "auroc": 0.6875,
+          "average_precision": 0.6414649422044545,
+          "recall": 0.0,
+          "precision": 0.0,
+          "f1": 0.0,
+          "false_rejection_rate": 0.0,
+          "confusion_matrix_tn_fp_fn_tp": [
+            20,
+            0,
+            20,
+            0
+          ]
+        },
+        "pcb2": {
+          "images": 40,
+          "auroc": 0.8475,
+          "average_precision": 0.8294086180604219,
+          "recall": 0.05,
+          "precision": 1.0,
+          "f1": 0.09523809523809523,
+          "false_rejection_rate": 0.0,
+          "confusion_matrix_tn_fp_fn_tp": [
+            20,
+            0,
+            19,
+            1
+          ]
+        },
+        "pcb3": {
+          "images": 40,
+          "auroc": 0.7424999999999999,
+          "average_precision": 0.8026211877682466,
+          "recall": 0.1,
+          "precision": 1.0,
+          "f1": 0.18181818181818182,
+          "false_rejection_rate": 0.0,
+          "confusion_matrix_tn_fp_fn_tp": [
+            20,
+            0,
+            18,
+            2
+          ]
+        },
+        "pcb4": {
+          "images": 40,
+          "auroc": 0.8599999999999999,
+          "average_precision": 0.7954187905299259,
+          "recall": 0.2,
+          "precision": 0.6666666666666666,
+          "f1": 0.3076923076923077,
+          "false_rejection_rate": 0.1,
+          "confusion_matrix_tn_fp_fn_tp": [
+            18,
+            2,
+            16,
+            4
+          ]
+        }
+      }
+    },
+    {
+      "fusion": "maximum",
+      "quantile": 0.9,
+      "thresholds": {
+        "pcb1": 1.0,
+        "pcb2": 1.0,
+        "pcb3": 1.0,
+        "pcb4": 0.9915747838308205
+      },
+      "metrics": {
+        "images": 160,
+        "auroc": 0.916875,
+        "average_precision": 0.9154152239530805,
+        "recall": 0.7625,
+        "precision": 0.8714285714285714,
+        "f1": 0.8133333333333334,
+        "false_rejection_rate": 0.1125,
+        "confusion_matrix_tn_fp_fn_tp": [
+          71,
+          9,
+          19,
+          61
+        ]
+      },
+      "per_category": {
+        "pcb1": {
+          "images": 40,
+          "auroc": 0.875,
+          "average_precision": 0.8628871816607884,
+          "recall": 0.8,
+          "precision": 0.8,
+          "f1": 0.8,
+          "false_rejection_rate": 0.2,
+          "confusion_matrix_tn_fp_fn_tp": [
+            16,
+            4,
+            4,
+            16
+          ]
+        },
+        "pcb2": {
+          "images": 40,
+          "auroc": 0.9775,
+          "average_precision": 0.9774883063273156,
+          "recall": 0.85,
+          "precision": 0.8947368421052632,
+          "f1": 0.8717948717948718,
+          "false_rejection_rate": 0.1,
+          "confusion_matrix_tn_fp_fn_tp": [
+            18,
+            2,
+            3,
+            17
+          ]
+        },
+        "pcb3": {
+          "images": 40,
+          "auroc": 0.9025,
+          "average_precision": 0.9141938952872457,
+          "recall": 0.4,
+          "precision": 1.0,
+          "f1": 0.5714285714285714,
+          "false_rejection_rate": 0.0,
+          "confusion_matrix_tn_fp_fn_tp": [
+            20,
+            0,
+            12,
+            8
+          ]
+        },
+        "pcb4": {
+          "images": 40,
+          "auroc": 0.9524999999999999,
+          "average_precision": 0.9498283976608786,
+          "recall": 1.0,
+          "precision": 0.8695652173913043,
+          "f1": 0.9302325581395349,
+          "false_rejection_rate": 0.15,
+          "confusion_matrix_tn_fp_fn_tp": [
+            17,
+            3,
+            0,
+            20
+          ]
+        }
+      }
+    },
+    {
+      "fusion": "maximum",
+      "quantile": 0.95,
+      "thresholds": {
+        "pcb1": 1.0877330705874546,
+        "pcb2": 1.0633943876112582,
+        "pcb3": 1.0676080761983815,
+        "pcb4": 1.1361737170134456
+      },
+      "metrics": {
+        "images": 160,
+        "auroc": 0.92078125,
+        "average_precision": 0.9183138589631008,
+        "recall": 0.7125,
+        "precision": 0.890625,
+        "f1": 0.7916666666666666,
+        "false_rejection_rate": 0.0875,
+        "confusion_matrix_tn_fp_fn_tp": [
+          73,
+          7,
+          23,
+          57
+        ]
+      },
+      "per_category": {
+        "pcb1": {
+          "images": 40,
+          "auroc": 0.875,
+          "average_precision": 0.8628871816607884,
+          "recall": 0.65,
+          "precision": 0.8125,
+          "f1": 0.7222222222222222,
+          "false_rejection_rate": 0.15,
+          "confusion_matrix_tn_fp_fn_tp": [
+            17,
+            3,
+            7,
+            13
+          ]
+        },
+        "pcb2": {
+          "images": 40,
+          "auroc": 0.9775,
+          "average_precision": 0.9774883063273156,
+          "recall": 0.8,
+          "precision": 0.9411764705882353,
+          "f1": 0.8648648648648649,
+          "false_rejection_rate": 0.05,
+          "confusion_matrix_tn_fp_fn_tp": [
+            19,
+            1,
+            4,
+            16
+          ]
+        },
+        "pcb3": {
+          "images": 40,
+          "auroc": 0.9025,
+          "average_precision": 0.9141938952872457,
+          "recall": 0.4,
+          "precision": 1.0,
+          "f1": 0.5714285714285714,
+          "false_rejection_rate": 0.0,
+          "confusion_matrix_tn_fp_fn_tp": [
+            20,
+            0,
+            12,
+            8
+          ]
+        },
+        "pcb4": {
+          "images": 40,
+          "auroc": 0.9524999999999999,
+          "average_precision": 0.9498283976608786,
+          "recall": 1.0,
+          "precision": 0.8695652173913043,
+          "f1": 0.9302325581395349,
+          "false_rejection_rate": 0.15,
+          "confusion_matrix_tn_fp_fn_tp": [
+            17,
+            3,
+            0,
+            20
+          ]
+        }
+      }
+    },
+    {
+      "fusion": "maximum",
+      "quantile": 0.975,
+      "thresholds": {
+        "pcb1": 1.2426362579162564,
+        "pcb2": 1.1350809452906374,
+        "pcb3": 1.1968862559710167,
+        "pcb4": 1.3044851778726096
+      },
+      "metrics": {
+        "images": 160,
+        "auroc": 0.918125,
+        "average_precision": 0.9163374370772777,
+        "recall": 0.6,
+        "precision": 0.8888888888888888,
+        "f1": 0.7164179104477612,
+        "false_rejection_rate": 0.075,
+        "confusion_matrix_tn_fp_fn_tp": [
+          74,
+          6,
+          32,
+          48
+        ]
+      },
+      "per_category": {
+        "pcb1": {
+          "images": 40,
+          "auroc": 0.875,
+          "average_precision": 0.8628871816607884,
+          "recall": 0.6,
+          "precision": 0.8,
+          "f1": 0.6857142857142857,
+          "false_rejection_rate": 0.15,
+          "confusion_matrix_tn_fp_fn_tp": [
+            17,
+            3,
+            8,
+            12
+          ]
+        },
+        "pcb2": {
+          "images": 40,
+          "auroc": 0.9775,
+          "average_precision": 0.9774883063273156,
+          "recall": 0.75,
+          "precision": 1.0,
+          "f1": 0.8571428571428571,
+          "false_rejection_rate": 0.0,
+          "confusion_matrix_tn_fp_fn_tp": [
+            20,
+            0,
+            5,
+            15
+          ]
+        },
+        "pcb3": {
+          "images": 40,
+          "auroc": 0.9025,
+          "average_precision": 0.9141938952872457,
+          "recall": 0.2,
+          "precision": 1.0,
+          "f1": 0.3333333333333333,
+          "false_rejection_rate": 0.0,
+          "confusion_matrix_tn_fp_fn_tp": [
+            20,
+            0,
+            16,
+            4
+          ]
+        },
+        "pcb4": {
+          "images": 40,
+          "auroc": 0.9524999999999999,
+          "average_precision": 0.9498283976608786,
+          "recall": 0.85,
+          "precision": 0.85,
+          "f1": 0.85,
+          "false_rejection_rate": 0.15,
+          "confusion_matrix_tn_fp_fn_tp": [
+            17,
+            3,
+            3,
+            17
+          ]
+        }
+      }
+    },
+    {
+      "fusion": "maximum",
+      "quantile": 0.99,
+      "thresholds": {
+        "pcb1": 1.3525805215307705,
+        "pcb2": 4.82501385254658,
+        "pcb3": 1.709951766711595,
+        "pcb4": 2.2554904318069284
+      },
+      "metrics": {
+        "images": 160,
+        "auroc": 0.8450000000000001,
+        "average_precision": 0.8584795856864962,
+        "recall": 0.325,
+        "precision": 0.9285714285714286,
+        "f1": 0.48148148148148145,
+        "false_rejection_rate": 0.025,
+        "confusion_matrix_tn_fp_fn_tp": [
+          78,
+          2,
+          54,
+          26
+        ]
+      },
+      "per_category": {
+        "pcb1": {
+          "images": 40,
+          "auroc": 0.875,
+          "average_precision": 0.8628871816607884,
+          "recall": 0.45,
+          "precision": 0.8181818181818182,
+          "f1": 0.5806451612903226,
+          "false_rejection_rate": 0.1,
+          "confusion_matrix_tn_fp_fn_tp": [
+            18,
+            2,
+            11,
+            9
+          ]
+        },
+        "pcb2": {
+          "images": 40,
+          "auroc": 0.9775,
+          "average_precision": 0.9774883063273156,
+          "recall": 0.2,
+          "precision": 1.0,
+          "f1": 0.3333333333333333,
+          "false_rejection_rate": 0.0,
+          "confusion_matrix_tn_fp_fn_tp": [
+            20,
+            0,
+            16,
+            4
+          ]
+        },
+        "pcb3": {
+          "images": 40,
+          "auroc": 0.9025,
+          "average_precision": 0.9141938952872457,
+          "recall": 0.15,
+          "precision": 1.0,
+          "f1": 0.2608695652173913,
+          "false_rejection_rate": 0.0,
+          "confusion_matrix_tn_fp_fn_tp": [
+            20,
+            0,
+            17,
+            3
+          ]
+        },
+        "pcb4": {
+          "images": 40,
+          "auroc": 0.9524999999999999,
+          "average_precision": 0.9498283976608786,
+          "recall": 0.5,
+          "precision": 1.0,
+          "f1": 0.6666666666666666,
+          "false_rejection_rate": 0.0,
+          "confusion_matrix_tn_fp_fn_tp": [
+            20,
+            0,
+            10,
+            10
+          ]
+        }
+      }
+    }
+  ],
+  "model_sha256": "989bec058eb3fce0601fc9c4b78270462051ccb81a474a03f763692964e604fb",
+  "source_sha256": "5a61c09fa91e22f08fc50d2d15bc380f592eccaef3c19553be6000fe8361aef2",
+  "evaluation_source_sha256": "9619005ce9e2ab059419a1a888eeaa2ba80c00c0921d89c70a2971bc25ff3102",
+  "protocol_sha256": "36262d5ba6b2dbe8ebb28f99d2ab3ea131baa13b6895ca37f31a011108a2806e",
+  "limitation": "All 799 images were used in an earlier evaluation. The 639-image remainder is a historical regression set, NOT a new independent holdout. Never tune against its results."
+}

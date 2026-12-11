@@ -1,0 +1,22 @@
+services:
+  inspection:
+    build: .
+    ports:
+      - "127.0.0.1:${PCB_PORT:-8000}:8000"
+    read_only: true
+    environment:
+      PCB_DETECTOR: ${PCB_DETECTOR:-auto}
+      PCB_PATCH_MODEL_DIR: ${PCB_PATCH_MODEL_DIR:-}
+    volumes:
+      - ./models:/app/models:ro
+      - inspection-data:/app/data/runtime
+    tmpfs:
+      - /tmp:size=32m
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 2g
+
+volumes:
+  inspection-data:

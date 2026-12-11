@@ -1,0 +1,38 @@
+{
+  "created_utc": "2026-12-11T15:41:39.505722+00:00",
+  "method": "nearest reference RGB MSE across PCB1-PCB4",
+  "images": 360,
+  "correct": 360,
+  "accuracy": 1.0,
+  "confusion_matrix": {
+    "pcb1": {
+      "pcb1": 90,
+      "pcb2": 0,
+      "pcb3": 0,
+      "pcb4": 0
+    },
+    "pcb2": {
+      "pcb1": 0,
+      "pcb2": 90,
+      "pcb3": 0,
+      "pcb4": 0
+    },
+    "pcb3": {
+      "pcb1": 0,
+      "pcb2": 0,
+      "pcb3": 90,
+      "pcb4": 0
+    },
+    "pcb4": {
+      "pcb1": 0,
+      "pcb2": 0,
+      "pcb3": 0,
+      "pcb4": 90
+    }
+  },
+  "errors": [],
+  "manifest_sha256": "fea4abd8b68358110c7360a4bba525aa87e002534380e30c3f4ee64752ca91b3",
+  "category_source_sha256": "4a812ccd067b6eb255d0b67360a6f0b42a60dcabcab7e96c90dd2604a7cf3942",
+  "model_version": "exp01-rgb32-v1",
+  "limitation": "Normal validation images only, already used to calibrate anomaly thresholds. No accuracy claim for defects, unknown objects or production images. Final-test and demo images not opened."
+}

@@ -1,0 +1,57 @@
+{
+  "model_version": "exp02-padim-r18-v1",
+  "method": "padim_resnet18_64",
+  "created_utc": "2026-12-11T16:18:55.807811+00:00",
+  "device": "cpu",
+  "seed": 42,
+  "input_size": 224,
+  "patch_grid": 28,
+  "features": 64,
+  "regularization": 0.05,
+  "image_score": "mean of top 8 smoothed patch scores",
+  "threshold_rule": "95th percentile normal calibration, higher; strict exceedance",
+  "pixel_threshold_rule": "99.5th percentile normal calibration patch scores, higher",
+  "manifest_sha256": "fea4abd8b68358110c7360a4bba525aa87e002534380e30c3f4ee64752ca91b3",
+  "backbone_sha256": "3a54f6b130d48b4da8880e0d585f918f9ceb301601ab44663ad49077aff55f5f",
+  "backbone_source": "https://download.pytorch.org/models/resnet18-f37072fd.pth",
+  "source_sha256": {
+    "app/patchmodel.py": "2d2a4de63350a31b634029e8460b0b06cf7b5876c8c783d9f7228dfdcb66fd5c",
+    "scripts/experiment.py": "eed80ce4557aae86212750bf896936f3f9515199eec68b8b1c5dff9fb219581c"
+  },
+  "torch": "2.15.0+cpu",
+  "python": "3.11.3 (tags/v3.11.3:f3909b8, Apr  4 2023, 23:49:59) [MSC v.1934 64 bit (AMD64)]",
+  "platform": "Windows-10-10.0.26300-SP0",
+  "categories": {
+    "pcb1": {
+      "train_images": 814,
+      "threshold": 4.95870304107666,
+      "pixel_threshold": 4.427066802978516,
+      "validation_images": 90,
+      "artifact_sha256": "6453d7fa58021d6d497f1356cc976afae3c127c669c1589019cc98ed18e7f0e7"
+    },
+    "pcb2": {
+      "train_images": 811,
+      "threshold": 5.200966835021973,
+      "pixel_threshold": 5.032950401306152,
+      "validation_images": 90,
+      "artifact_sha256": "869fe67efdb90cd695e2a066128319276cd72312a70275c0c773a0c122f40a0a"
+    },
+    "pcb3": {
+      "train_images": 815,
+      "threshold": 5.524993896484375,
+      "pixel_threshold": 4.484222412109375,
+      "validation_images": 90,
+      "artifact_sha256": "702db133c0e54e9a24fb211ac53b3140c30bfe9c02e6452c385269ba3593c759"
+    },
+    "pcb4": {
+      "train_images": 814,
+      "threshold": 4.4080047607421875,
+      "pixel_threshold": 4.414477825164795,
+      "validation_images": 90,
+      "artifact_sha256": "b9fd3ce63b99238bc6be0438bd8ef20ba358691874a4587b2a460c267fdee0ac"
+    }
+  },
+  "final_test_evaluated": false,
+  "duration_seconds": 226.8016805999996,
+  "complete": true
+}

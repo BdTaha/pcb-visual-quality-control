@@ -1,0 +1,54 @@
+{
+  "examples": [
+    {
+      "kind": "False negative",
+      "image": "pcb1/Data/Images/Anomaly/010.JPG",
+      "category": "pcb1",
+      "model": "exp01",
+      "actual": "1",
+      "score": "0.0008886806317605078",
+      "threshold": "0.0011485667200759053",
+      "relative_score": "0.7737300900567428",
+      "flagged": "0",
+      "selection": "First matching record in fixed final-predictions order; illustrative, not representative sampling."
+    },
+    {
+      "kind": "False positive",
+      "image": "pcb1/Data/Images/Normal/0013.JPG",
+      "category": "pcb1",
+      "model": "exp01",
+      "actual": "0",
+      "score": "0.0015605678781867027",
+      "threshold": "0.0011485667200759053",
+      "relative_score": "1.3587089464716247",
+      "flagged": "1",
+      "selection": "First matching record in fixed final-predictions order; illustrative, not representative sampling."
+    },
+    {
+      "kind": "True positive",
+      "image": "pcb1/Data/Images/Anomaly/000.JPG",
+      "category": "pcb1",
+      "model": "exp01",
+      "actual": "1",
+      "score": "0.0016634827479720116",
+      "threshold": "0.0011485667200759053",
+      "relative_score": "1.4483118123621734",
+      "flagged": "1",
+      "selection": "First matching record in fixed final-predictions order; illustrative, not representative sampling."
+    },
+    {
+      "kind": "True negative",
+      "image": "pcb1/Data/Images/Normal/0011.JPG",
+      "category": "pcb1",
+      "model": "exp01",
+      "actual": "0",
+      "score": "0.0007284207385964692",
+      "threshold": "0.0011485667200759053",
+      "relative_score": "0.6341997603311456",
+      "flagged": "0",
+      "selection": "First matching record in fixed final-predictions order; illustrative, not representative sampling."
+    }
+  ],
+  "image_decisions": "Frozen EXP01; same decisions as deployed version 1.1",
+  "credit": "VisA, Amazon Science, CC BY 4.0; separate visualization maps from frozen EXP02"
+}

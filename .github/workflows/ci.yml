@@ -1,0 +1,24 @@
+name: Application checks
+on: [push, pull_request]
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+      - run: pip install -r requirements-dev.txt
+      - run: ruff check app
+      - run: mypy app
+      - run: pytest --junitxml=reports/tests.xml
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: verification-reports
+          path: reports/
+      - run: docker compose up --build -d --wait
+      - run: curl --fail http://localhost:8000/api/health
+      - run: docker compose down
+        if: always()

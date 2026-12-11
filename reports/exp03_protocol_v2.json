@@ -1,0 +1,7 @@
+{
+  "created_utc": "2026-12-11T17:35:14.131010+00:00",
+  "base_protocol_sha256": "36262d5ba6b2dbe8ebb28f99d2ab3ea131baa13b6895ca37f31a011108a2806e",
+  "reason": "Initial normal-validation-only calibration underperformed on development (32.5% recall). Reject it before regression evaluation.",
+  "selection": "Use only the 160 development records. Calibrate category thresholds on its 20 normals/category at quantiles .85/.90/.95 (higher); compare patch_only versus maximum fusion. Maximize recall with per-category and overall false rejection <=10%; tie-break lower false rejection, precision, higher quantile.",
+  "limitation": "Development sample is small and reused for selection. The 639 historical regression cases remain excluded until this selection is fixed; they are still not independently new data."
+}

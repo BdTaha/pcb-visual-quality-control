@@ -1,0 +1,66 @@
+{
+  "model_version": "exp01-rgb32-v1",
+  "method": "nearest_normal_rgb_mse_v1",
+  "created_utc": "2026-12-11T15:14:11.543737+00:00",
+  "image_size": 32,
+  "normalization": "RGB float32 / 255; EXIF transpose; bilinear resize",
+  "threshold_rule": "score > validation 95th percentile (higher)",
+  "manifest_sha256": "fea4abd8b68358110c7360a4bba525aa87e002534380e30c3f4ee64752ca91b3",
+  "source_sha256": {
+    "app/baseline.py": "7b17dcc745e8e53fb20152811439d0f723b8f68b98579a7b580479bd1051e789",
+    "scripts/train_baseline.py": "a53b97e6bbd3efcb9371cefbefd46fa04d40742bedff6a3e6c200d8e4699d03d"
+  },
+  "python": "3.11.3 (tags/v3.11.3:f3909b8, Apr  4 2023, 23:49:59) [MSC v.1934 64 bit (AMD64)]",
+  "numpy": "2.4.6",
+  "pillow": "13.0.0",
+  "platform": "Windows-10-10.0.26300-SP0",
+  "processor": "AMD64 Family 25 Model 80 Stepping 0, AuthenticAMD",
+  "command": "\"C:\\Users\\tahab\\Desktop\\Studies\\Dep d'app intelligentes\\Project\\.venv\\Scripts\\python.exe\" -m scripts.train_baseline",
+  "categories": {
+    "pcb1": {
+      "train_images": 814,
+      "validation_images": 90,
+      "threshold": 0.0011485667200759053,
+      "calibration_false_alerts": 4,
+      "calibration_false_alert_rate": 0.044444444444444446,
+      "median_validation_score": 0.0007649627514183521,
+      "artifact_sha256": "a4b50aa85252f24322900fbc5d35b713591f3e42f1a6e194e0aeec4d9806870e",
+      "duration_seconds": 14.779
+    },
+    "pcb2": {
+      "train_images": 811,
+      "validation_images": 90,
+      "threshold": 0.0008965903543867171,
+      "calibration_false_alerts": 4,
+      "calibration_false_alert_rate": 0.044444444444444446,
+      "median_validation_score": 0.0005513280048035085,
+      "artifact_sha256": "8f5c0c7276fdd571759f904afca977a5cc7fe64e42087a612bf853ebc60cee77",
+      "duration_seconds": 13.931
+    },
+    "pcb3": {
+      "train_images": 815,
+      "validation_images": 90,
+      "threshold": 0.0009009806090034544,
+      "calibration_false_alerts": 4,
+      "calibration_false_alert_rate": 0.044444444444444446,
+      "median_validation_score": 0.0005359617643989623,
+      "artifact_sha256": "caf411bc380029abf13fac9a2648fdd2b2443f78b669de6c9f2b6bed5d79f420",
+      "duration_seconds": 13.283
+    },
+    "pcb4": {
+      "train_images": 814,
+      "validation_images": 90,
+      "threshold": 0.0007973795873112977,
+      "calibration_false_alerts": 4,
+      "calibration_false_alert_rate": 0.044444444444444446,
+      "median_validation_score": 0.0004163938865531236,
+      "artifact_sha256": "e92627f5d591f253703585bc98d2dd86a36dab3dea1c0bba558ba13d2e2b3fbd",
+      "duration_seconds": 14.002
+    }
+  },
+  "limitation": "Normal-only calibration; observed false-alert rate is in-sample, not an independent evaluation. No real-defect recall measured.",
+  "final_test_evaluated": false,
+  "demo_evaluated": false,
+  "consumed_images_sha256": "d717fd4b6a96ecbec9e7d7b74a5c7aba7fd3f8004a59695ba1054c0e85b7e477",
+  "duration_seconds": 56.073
+}

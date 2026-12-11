@@ -1,0 +1,23 @@
+{
+  "version": "1.1.0",
+  "health": {
+    "status": "ok",
+    "model_status": "ready",
+    "available_categories": [
+      "pcb1",
+      "pcb2",
+      "pcb3",
+      "pcb4"
+    ],
+    "storage_status": "ready",
+    "version": "1.1.0",
+    "active_detector": "exp01",
+    "localization_detector": "exp02"
+  },
+  "fresh_directory_and_database": true,
+  "isolated_port": 8001,
+  "demo_inspection_id": "ea824917-816f-44e8-9f80-f2b3c50e36a8",
+  "score_and_map_versions_verified": true,
+  "model_source_sha256": "901a10da06c69659aec751cbe4376f5b9f38aa19c4fb45bc56ce11e07786abcf",
+  "claim_boundary": "New directory and Compose project on the same physical host; Docker dependency layers cached; not a second-machine check."
+}

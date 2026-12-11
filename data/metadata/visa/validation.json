@@ -1,0 +1,224 @@
+{
+  "archive_sha256_local": "2eb8690c803ab37de0324772964100169ec8ba1fa3f7e94291c9ca673f40f362",
+  "checksum_note": "Local fingerprint only; not compared with a publisher checksum.",
+  "images_verified": 10821,
+  "pcb_images": 4416,
+  "counts": [
+    {
+      "object": "candle",
+      "split": "test",
+      "label": "anomaly",
+      "count": 100
+    },
+    {
+      "object": "candle",
+      "split": "test",
+      "label": "normal",
+      "count": 100
+    },
+    {
+      "object": "candle",
+      "split": "train",
+      "label": "normal",
+      "count": 900
+    },
+    {
+      "object": "capsules",
+      "split": "test",
+      "label": "anomaly",
+      "count": 100
+    },
+    {
+      "object": "capsules",
+      "split": "test",
+      "label": "normal",
+      "count": 60
+    },
+    {
+      "object": "capsules",
+      "split": "train",
+      "label": "normal",
+      "count": 542
+    },
+    {
+      "object": "cashew",
+      "split": "test",
+      "label": "anomaly",
+      "count": 100
+    },
+    {
+      "object": "cashew",
+      "split": "test",
+      "label": "normal",
+      "count": 50
+    },
+    {
+      "object": "cashew",
+      "split": "train",
+      "label": "normal",
+      "count": 450
+    },
+    {
+      "object": "chewinggum",
+      "split": "test",
+      "label": "anomaly",
+      "count": 100
+    },
+    {
+      "object": "chewinggum",
+      "split": "test",
+      "label": "normal",
+      "count": 50
+    },
+    {
+      "object": "chewinggum",
+      "split": "train",
+      "label": "normal",
+      "count": 453
+    },
+    {
+      "object": "fryum",
+      "split": "test",
+      "label": "anomaly",
+      "count": 100
+    },
+    {
+      "object": "fryum",
+      "split": "test",
+      "label": "normal",
+      "count": 50
+    },
+    {
+      "object": "fryum",
+      "split": "train",
+      "label": "normal",
+      "count": 450
+    },
+    {
+      "object": "macaroni1",
+      "split": "test",
+      "label": "anomaly",
+      "count": 100
+    },
+    {
+      "object": "macaroni1",
+      "split": "test",
+      "label": "normal",
+      "count": 100
+    },
+    {
+      "object": "macaroni1",
+      "split": "train",
+      "label": "normal",
+      "count": 900
+    },
+    {
+      "object": "macaroni2",
+      "split": "test",
+      "label": "anomaly",
+      "count": 100
+    },
+    {
+      "object": "macaroni2",
+      "split": "test",
+      "label": "normal",
+      "count": 100
+    },
+    {
+      "object": "macaroni2",
+      "split": "train",
+      "label": "normal",
+      "count": 900
+    },
+    {
+      "object": "pcb1",
+      "split": "test",
+      "label": "anomaly",
+      "count": 100
+    },
+    {
+      "object": "pcb1",
+      "split": "test",
+      "label": "normal",
+      "count": 100
+    },
+    {
+      "object": "pcb1",
+      "split": "train",
+      "label": "normal",
+      "count": 904
+    },
+    {
+      "object": "pcb2",
+      "split": "test",
+      "label": "anomaly",
+      "count": 100
+    },
+    {
+      "object": "pcb2",
+      "split": "test",
+      "label": "normal",
+      "count": 100
+    },
+    {
+      "object": "pcb2",
+      "split": "train",
+      "label": "normal",
+      "count": 901
+    },
+    {
+      "object": "pcb3",
+      "split": "test",
+      "label": "anomaly",
+      "count": 100
+    },
+    {
+      "object": "pcb3",
+      "split": "test",
+      "label": "normal",
+      "count": 101
+    },
+    {
+      "object": "pcb3",
+      "split": "train",
+      "label": "normal",
+      "count": 905
+    },
+    {
+      "object": "pcb4",
+      "split": "test",
+      "label": "anomaly",
+      "count": 100
+    },
+    {
+      "object": "pcb4",
+      "split": "test",
+      "label": "normal",
+      "count": 101
+    },
+    {
+      "object": "pcb4",
+      "split": "train",
+      "label": "normal",
+      "count": 904
+    },
+    {
+      "object": "pipe_fryum",
+      "split": "test",
+      "label": "anomaly",
+      "count": 100
+    },
+    {
+      "object": "pipe_fryum",
+      "split": "test",
+      "label": "normal",
+      "count": 50
+    },
+    {
+      "object": "pipe_fryum",
+      "split": "train",
+      "label": "normal",
+      "count": 450
+    }
+  ]
+}

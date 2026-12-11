@@ -1,0 +1,9 @@
+{
+  "method": "Exact image-file SHA256; not perceptual or decoded-pixel duplicate detection",
+  "images": 4416,
+  "duplicate_groups": 0,
+  "cross_partition_groups": [],
+  "groups": [],
+  "seconds": 3.8196436999996877,
+  "timing_note": "Post-evaluation data audit; frozen split and results not changed."
+}

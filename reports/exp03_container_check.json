@@ -1,0 +1,23 @@
+{
+  "health": {
+    "status": "ok",
+    "model_status": "ready",
+    "available_categories": [
+      "pcb1",
+      "pcb2",
+      "pcb3",
+      "pcb4"
+    ],
+    "storage_status": "ready",
+    "version": "1.1.0",
+    "active_detector": "exp03"
+  },
+  "inspection_id": "3ba1ac23-e00a-462a-926c-33524d80211d",
+  "category": "pcb2",
+  "score": 2.4548799105127115,
+  "threshold": 0.9235379075643234,
+  "flagged": true,
+  "elapsed_ms": 518.18,
+  "localization_present": true,
+  "case": "Development image only; not a new accuracy measurement"
+}

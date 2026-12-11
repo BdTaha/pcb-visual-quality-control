@@ -1,0 +1,56 @@
+{
+  "created_utc": "2026-12-11T16:25:44.660388+00:00",
+  "selected": "exp02",
+  "rationale": "EXP-02 supplies a spatial anomaly map and pretrained features; see synthetic validation tradeoff. Selection fixed before opening final test.",
+  "validation": {
+    "exp01": {
+      "images": 720,
+      "auroc": 0.9585570987654322,
+      "average_precision": 0.9332616941970618,
+      "recall": 0.8222222222222222,
+      "precision": 0.9487179487179487,
+      "f1": 0.8809523809523809,
+      "false_rejection_rate": 0.044444444444444446,
+      "confusion_matrix_tn_fp_fn_tp": [
+        344,
+        16,
+        64,
+        296
+      ]
+    },
+    "exp02": {
+      "images": 720,
+      "auroc": 0.9848225308641976,
+      "average_precision": 0.9842243657363423,
+      "recall": 0.9388888888888889,
+      "precision": 0.9548022598870056,
+      "f1": 0.9467787114845938,
+      "false_rejection_rate": 0.044444444444444446,
+      "confusion_matrix_tn_fp_fn_tp": [
+        344,
+        16,
+        22,
+        338
+      ]
+    }
+  },
+  "manifest_sha256": "fea4abd8b68358110c7360a4bba525aa87e002534380e30c3f4ee64752ca91b3",
+  "artifacts": {
+    "models\\exp01\\model.json": "2e98faa5f8a8d2c4833c7c332de89129523fbc72c7814cb516a9a53545ae691f",
+    "models\\exp01\\pcb1.npz": "a4b50aa85252f24322900fbc5d35b713591f3e42f1a6e194e0aeec4d9806870e",
+    "models\\exp01\\pcb2.npz": "8f5c0c7276fdd571759f904afca977a5cc7fe64e42087a612bf853ebc60cee77",
+    "models\\exp01\\pcb3.npz": "caf411bc380029abf13fac9a2648fdd2b2443f78b669de6c9f2b6bed5d79f420",
+    "models\\exp01\\pcb4.npz": "e92627f5d591f253703585bc98d2dd86a36dab3dea1c0bba558ba13d2e2b3fbd",
+    "models\\exp02\\backbone.pt": "3a54f6b130d48b4da8880e0d585f918f9ceb301601ab44663ad49077aff55f5f",
+    "models\\exp02\\model.json": "1692f6cc8b3a3c38349b01fab5461c0c06f7eabd99c9a293c415609406f17f12",
+    "models\\exp02\\pcb1.npz": "6453d7fa58021d6d497f1356cc976afae3c127c669c1589019cc98ed18e7f0e7",
+    "models\\exp02\\pcb2.npz": "869fe67efdb90cd695e2a066128319276cd72312a70275c0c773a0c122f40a0a",
+    "models\\exp02\\pcb3.npz": "702db133c0e54e9a24fb211ac53b3140c30bfe9c02e6452c385269ba3593c759",
+    "models\\exp02\\pcb4.npz": "b9fd3ce63b99238bc6be0438bd8ef20ba358691874a4587b2a460c267fdee0ac"
+  },
+  "source": {
+    "app/baseline.py": "7b17dcc745e8e53fb20152811439d0f723b8f68b98579a7b580479bd1051e789",
+    "app/patchmodel.py": "1f75117ee57c22685609f61b94f7f9e06d38174619f60ab7c987bac07d1426bb",
+    "app/categorization.py": "4a812ccd067b6eb255d0b67360a6f0b42a60dcabcab7e96c90dd2604a7cf3942"
+  }
+}

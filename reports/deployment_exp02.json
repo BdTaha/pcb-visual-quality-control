@@ -1,0 +1,23 @@
+{
+  "health": {
+    "status": "ok",
+    "model_status": "ready",
+    "available_categories": [
+      "pcb1",
+      "pcb2",
+      "pcb3",
+      "pcb4"
+    ],
+    "storage_status": "ready",
+    "version": "1.0.0",
+    "active_detector": "exp02"
+  },
+  "restart_persistence": true,
+  "inspection_id": "3a773d0a-5626-42ed-84d1-f7084e14110d",
+  "review_revision": 1,
+  "browser_console_errors": 0,
+  "deployment": "Fresh Linux container image on this Windows Docker host; not a second physical machine",
+  "memory_observation": "440 MiB idle / 2 GiB limit",
+  "rollback_to_baseline_verified": true,
+  "restore_exp02": true
+}

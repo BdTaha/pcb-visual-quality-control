@@ -1,0 +1,22 @@
+{
+  "health": {
+    "status": "ok",
+    "model_status": "ready",
+    "available_categories": [
+      "pcb1",
+      "pcb2",
+      "pcb3",
+      "pcb4"
+    ],
+    "storage_status": "ready",
+    "version": "1.1.0",
+    "active_detector": "exp01",
+    "localization_detector": "exp02"
+  },
+  "inspection_id": "487e6d52-dd42-497e-8a59-60e79cef5b03",
+  "separate_localization_model": "exp02-padim-r18-v1",
+  "browser_console_errors": 0,
+  "browser_score_and_map_disclosure_verified": true,
+  "historical_records_preserved": true,
+  "second_physical_machine": false
+}

@@ -1,0 +1,37 @@
+{
+  "split": "360 normal validation images and 360 reproducible synthetic variants",
+  "seed": 42,
+  "limitation": "Synthetic proxy only; not evidence of real defect recall.",
+  "results": {
+    "exp01": {
+      "images": 720,
+      "auroc": 0.9585570987654322,
+      "average_precision": 0.9332616941970618,
+      "recall": 0.8222222222222222,
+      "precision": 0.9487179487179487,
+      "f1": 0.8809523809523809,
+      "false_rejection_rate": 0.044444444444444446,
+      "confusion_matrix_tn_fp_fn_tp": [
+        344,
+        16,
+        64,
+        296
+      ]
+    },
+    "exp02": {
+      "images": 720,
+      "auroc": 0.9848225308641976,
+      "average_precision": 0.9842243657363423,
+      "recall": 0.9388888888888889,
+      "precision": 0.9548022598870056,
+      "f1": 0.9467787114845938,
+      "false_rejection_rate": 0.044444444444444446,
+      "confusion_matrix_tn_fp_fn_tp": [
+        344,
+        16,
+        22,
+        338
+      ]
+    }
+  }
+}
