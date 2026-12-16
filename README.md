@@ -1,12 +1,57 @@
-# Visual quality control for PCB images
+# PCB visual quality inspection
 
-Repository: [BdTaha/pcb-visual-quality-control](https://github.com/BdTaha/pcb-visual-quality-control). Runnable package: [release v1.1.0](https://github.com/BdTaha/pcb-visual-quality-control/releases/tag/v1.1.0).
+[![Application checks](https://github.com/BdTaha/pcb-visual-quality-control/actions/workflows/ci.yml/badge.svg)](https://github.com/BdTaha/pcb-visual-quality-control/actions/workflows/ci.yml)
+**Python · PyTorch · FastAPI · SQLite · Docker**
 
-Academic prototype for three students. FastAPI, SQLite and a frozen RGB image detector and separately identified ResNet18 patch maps support human inspection of VisA PCB1-PCB4 images. No camera or sorting hardware is connected.
+Upload a circuit board photo. The app identifies the board family, compares it with known good boards and highlights unusual regions. An inspector makes the final call. The dashboard tracks model alerts and confirmed rejections separately.
+
+| VisA photo · PCB4 | ResNet-18 heatmap | Inspector’s overlay |
+|:---:|:---:|:---:|
+| <img src="data/raw/PCB_samples/pcb4_anomaly_002.JPG" width="300" alt="PCB4 with a visibly darkened connector"> | <img src="docs/images/heatmap.png" width="224" alt="Patch scores peak around the left connector and board center"> | <img src="docs/images/overlay.png" width="300" alt="Red regions above the patch threshold on the original PCB4 photo"> |
+
+**What caught the model’s attention?** VisA labels this board with burn damage and dirt. Its RGB anomaly score reached **2.89× the board-family threshold**. The red overlay shows where a separate patch model found unusual features. It guides inspection and can extend beyond the actual defect.
+
+[Browse 16 example boards](data/raw/PCB_samples) · [Read the evaluation](#evaluation) · [Run locally](#start-locally) · [View the French report](output/pdf/Rapport_Controle_Qualite_PCB.pdf)
+
+## From one board to a batch
+
+**1. Inspect a photo.** The system recognized [this sample](data/raw/PCB_samples/pcb2_anomaly_036.JPG) as PCB2. Its RGB score triggered an alert even though no region crossed the heatmap threshold. The operator can examine the original photo, record a decision and revise it later.
+
+![Inspection screen showing a PCB2 photo, an above-threshold score and a pending human review](docs/images/inspection.png)
+
+**2. Review the batch.** We ran all 16 sample images through the published app. Seven triggered an alert. All 16 remained pending because no operator had submitted a decision. This is a simulated batch, so the 43.8% alert rate describes only these examples.
+
+[![Dashboard showing 16 inspections across four board families and seven model alerts](docs/images/summary.png)](docs/images/quality.png)
+
+## Evaluation
+
+The project uses **4,416 real PCB photos** from [Amazon Science VisA](https://github.com/amazon-science/spot-diff), including 4,016 normal boards and 400 defective boards across four designs.
+
+| What we measured in v1.1 | Result | Evidence |
+|---|---:|---|
+| Board family identified correctly | 799 / 799 | [Automatic category check](reports/accuracy_improvement.json) |
+| Damaged boards flagged | 272 / 399 (68.2%) | [Image predictions](reports/final_predictions.csv) |
+| Normal boards flagged in error | 38 / 400 (9.5%) | [Confusion matrix](reports/final_evaluation.json) |
+| Pixel AUROC on resized 224 × 224 masks | 0.968 | [Localization evaluation](reports/final_evaluation.json) |
+| CPU response time, 95th percentile | 100 ms | [100 sequential requests after warm-up](reports/performance.json) |
+
+**The detector missed 127 defective boards.** A low score still requires review. [See examples of missed defects and false alarms](reports/error_examples.png). These measurements cover four known designs on historical data. Factory lighting, new designs and production line speeds require separate validation.
+
+### Damage classification · v1.2 preview
+
+The development build uses **160 decision trees** to combine the RGB score with local color and contrast changes. On the PCB2 photo above it suggested melting, matching the VisA annotation. The operator can change the type and assign severity.
+
+<img src="docs/images/classifier.png" width="500" alt="Version 1.2 suggests melting on PCB2 and leaves the inspection awaiting human review">
+
+On [500 images withheld from supervised training](reports/damage_assessment.json), the classifier detected **88 of 100** defective boards and flagged **80 of 400** normal boards. It suggested a type for 67 of 168 alerts. **38 of those 67** matched an annotation. The other 101 alerts had no suggested type. The [local Docker benchmark](reports/performance_v12.json) measured **318 ms** at the 95th percentile.
+
+This preview uses a different split and reuses historical images from the earlier evaluation. The two sets of results are not directly comparable. The preview code is still local. The source on this branch runs v1.1.
+
+*Photos from Amazon Science VisA under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The app generated the heatmap and overlay. Screenshots show actual runs on the sample photos.*
 
 ## Start locally
 
-Download and extract `PCB_Project_Delivery.zip` from the release above (it includes the frozen models). With Docker Desktop's Linux engine running, run from the extracted directory:
+The source checkout includes the interface and sample photos. Predictions require the trained reference banks, and heatmaps require the patch weights. See [Reproduce and verify](#reproduce-and-verify) for training instructions. With model files in place, start Docker Desktop and run the following command.
 
 ```sh
 docker compose up --build -d --wait
@@ -37,7 +82,7 @@ Human rejection rate = rejected / (accepted + rejected). Model alert rate = flag
 
 No automatic defect-type classification, validated severity, unknown-object rejection, industrial certification, physical sorting, causal diagnosis, multi-user identity assurance or proven lighting robustness is provided.
 
-## Measured results (11 December 2026)
+## Historical detector results (11 December 2026)
 
 Historical final set: 799 real images (400 normal, 399 defective), true category supplied; this does not measure end-to-end auto-category defect performance. Three demonstration cases are excluded. Model selection and thresholds were frozen before final evaluation.
 
@@ -72,16 +117,23 @@ python -m venv .venv
 
 On Linux use `.venv/bin/python`. Required tests: 22 pass; statement/branch coverage 88.01%, enforced floor 85%. Numerical and API/storage tests are separate from measured ML accuracy. GitHub Actions runs these checks and a container health check; the workflow runs on repository pushes; inspect its actual status in GitHub Actions.
 
-Data/training (download is large; keep free disk space):
+For training on Windows, activate the environment first. The VisA download is 1.93 GB before extraction.
 
-```sh
+```powershell
+.\.venv\Scripts\Activate.ps1
 python scripts/download_visa.py  # Windows: downloader uses curl.exe
 python scripts/prepare_visa.py
-python scripts/split_pcb.py
-python scripts/train_baseline.py
-python -m scripts.experiment fit
-python -m scripts.experiment validate
-python -m scripts.experiment freeze
+# Use the existing project split and keep the original experiment metadata intact.
+python -m scripts.train_baseline --output tmp/rebuilt/exp01
+python -c "from scripts import experiment as e; e.OUTPUT=e.ROOT / 'tmp/rebuilt/exp02'; e.fit()"
+```
+
+To serve the rebuilt models directly on Windows, use the same activated Python environment and run these PowerShell commands.
+
+```powershell
+$env:PCB_MODEL_DIR = (Resolve-Path tmp/rebuilt/exp01).Path
+$env:PCB_PATCH_MODEL_DIR = (Resolve-Path tmp/rebuilt/exp02).Path
+python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
 
 Check the training script `--help` and existing manifests before rerunning preparation; do not overwrite frozen delivery artifacts. EXP02 uses 3,254 normal training images, fixed 64 feature channels, normal-validation quantiles (image 95%, pixel 99.5%, strict greater-than flags), ResNet18 ImageNet1K_V1 features and covariance regularization 0.05. Fit took about 227 s on the local CPU. Seed 42 and artifact hashes are recorded. The current final set has already been consumed; `python -m scripts.experiment final` deliberately refuses to overwrite the existing evaluation. Future model development needs a new independent holdout. Benchmark: `python scripts/benchmark.py`; error illustrations: `python -m scripts.error_analysis`.
@@ -99,11 +151,9 @@ Check the training script `--help` and existing manifests before rerunning prepa
 
 Set `PCB_PORT` to change the Compose host port (default 8000). Report regeneration requires the original VisA data and evidence: install `requirements-docs.txt`, then run `python scripts/build_report.py`. The slide builder uses the installed Codex Artifact Tool runtime; its environment paths are documented at the top of `scripts/build_slides.mjs`. The delivered PPTX is directly editable without that runtime.
 
-## Deliverables and remaining external steps
+## Project materials
 
-French report and editable presentation are under `output/`. Evidence: `reports/data_integrity.json` (no exact byte duplicates among 4,416 images; no perceptual-dedup claim), `reports/delivery_check.json` (fresh directory and database on this host), `reports/final_evaluation.json`, `final_predictions.csv`, `freeze.json`, `error_examples.png`, `performance.json`, `deployment.json`, `coverage.json`, `tests.xml`. See `docs/Journal_Avancement_Projet_IA.md`, `FICHE_CADRAGE.md`, `PROTOCOLE_EVALUATION.md` and `SOUTENANCE.md`.
-
-Team names/class, actual student contributions and peer reviews, checkpoint dates, deadline, teacher approval and second-machine acceptance remain to complete. Roles are proposals until the students review and own the work. Do not invent three weekly checkpoints from work performed on one day. The supplied rubric has conflicting report limits (6 versus 30 pages); the prepared six-page report requires teacher confirmation. Deliver all files 48 hours before the confirmed presentation date.
+[French report](output/pdf/Rapport_Controle_Qualite_PCB.pdf) · [Presentation](output/presentation/Soutenance_PCB.pptx) · [Evaluation protocol](docs/PROTOCOLE_EVALUATION.md) · [Data integrity audit](reports/data_integrity.json)
 
 ## Attribution and AI disclosure
 

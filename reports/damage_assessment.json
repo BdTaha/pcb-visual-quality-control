@@ -1,0 +1,52 @@
+{
+  "version": "visa-damage-v1",
+  "training_normal": 360,
+  "training_defects": 299,
+  "protocol": "Historical VisA data, known category. 25 anomalies per category (two shared examples then SHA256 of path) and all 400 final-test normals withheld from supervised fitting. Other historical anomalies plus validation normals used for fitting. Demo excluded. Not independent production validation.",
+  "held_out_images": 500,
+  "tn_fp_fn_tp": [
+    320,
+    80,
+    12,
+    88
+  ],
+  "accuracy": 0.816,
+  "recall": 0.88,
+  "false_positive_rate": 0.2,
+  "type_metric": "One suggestion per flagged image at most. Match if listed among annotated types. False alerts count as incorrect suggestions.",
+  "suggestions": {
+    "melt": 36,
+    "missing_component": 16,
+    "scratch": 4,
+    "extra_component": 5,
+    "contamination": 6
+  },
+  "correct_suggestions": {
+    "melt": 21,
+    "missing_component": 9,
+    "contamination": 5,
+    "extra_component": 3
+  },
+  "held_out_labels": {
+    "bent": 16,
+    "burnt": 2,
+    "contamination": 13,
+    "extra_component": 5,
+    "melt": 38,
+    "misplacement": 3,
+    "missing_component": 22,
+    "other": 6,
+    "scratch": 15
+  },
+  "training_labels": {
+    "bent": 34,
+    "burnt": 6,
+    "contamination": 29,
+    "extra_component": 25,
+    "melt": 114,
+    "misplacement": 10,
+    "missing_component": 70,
+    "other": 15,
+    "scratch": 67
+  }
+}
