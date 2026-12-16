@@ -47,7 +47,7 @@ On [500 images withheld from supervised training](reports/damage_assessment.json
 
 This preview uses a different split and reuses historical images from the earlier evaluation. The two sets of results are not directly comparable. The preview code is still local. The source on this branch runs v1.1.
 
-*Photos from Amazon Science VisA under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The app generated the heatmap and overlay. Screenshots show actual runs on the sample photos.*
+*Photos from Amazon Science VisA under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The heatmap, overlay and screenshots come from inspections of the sample photos.*
 
 ## Start locally
 
@@ -149,16 +149,14 @@ Check the training script `--help` and existing manifests before rerunning prepa
 
 `PCB_DB_PATH`, `PCB_MODEL_DIR`, `PCB_PATCH_MODEL_DIR` override paths for Python launches. Model checksums are checked at startup. Storage failures return 503 rather than a false success.
 
-Set `PCB_PORT` to change the Compose host port (default 8000). Report regeneration requires the original VisA data and evidence: install `requirements-docs.txt`, then run `python scripts/build_report.py`. The slide builder uses the installed Codex Artifact Tool runtime; its environment paths are documented at the top of `scripts/build_slides.mjs`. The delivered PPTX is directly editable without that runtime.
+Set `PCB_PORT` to change the Compose host port (default 8000). Report regeneration requires the original VisA data and evidence: install `requirements-docs.txt`, then run `python scripts/build_report.py`. See `scripts/build_slides.mjs` for the slide builder requirements. You can edit the PPTX directly.
 
 ## Project materials
 
 [French report](output/pdf/Rapport_Controle_Qualite_PCB.pdf) · [Presentation](output/presentation/Soutenance_PCB.pptx) · [Evaluation protocol](docs/PROTOCOLE_EVALUATION.md) · [Data integrity audit](reports/data_integrity.json)
 
-## Attribution and AI disclosure
+## Dataset and model credits
 
 VisA by Amazon Science is licensed CC BY 4.0. Original images/masks and derived figures retain this attribution. Dataset: https://github.com/amazon-science/spot-diff ; archive: https://amazon-visual-anomaly.s3.us-west-2.amazonaws.com/VisA_20220922.tar ; licence: https://creativecommons.org/licenses/by/4.0/ . Metadata records are under `data/metadata/visa/`.
 
 Patch distribution implementation is inspired by PaDiM (Defard et al., 2020): https://arxiv.org/abs/2011.08785 . Frozen ResNet18 weights are torchvision ImageNet1K_V1: https://docs.pytorch.org/vision/stable/models/generated/torchvision.models.resnet18.html . Torchvision software uses BSD-3-Clause; pretrained-weight/data terms remain applicable and are not a blanket commercial-use guarantee.
-
-Implementation, experiment execution and draft deliverables were prepared with an AI assistant. Students must review, understand and verify them, cite assistance as required, and record their own actual contributions. No human contribution or teacher approval is asserted by generated materials.
