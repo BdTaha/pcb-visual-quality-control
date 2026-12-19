@@ -1,0 +1,74 @@
+{
+  "version": "damage-net-v1",
+  "architecture": {
+    "hidden": [
+      128,
+      64
+    ],
+    "decay": 0.1,
+    "dropout": 0.4,
+    "epochs": 30
+  },
+  "cross_validated_loss": {
+    "{'hidden': [128, 64], 'decay': 0.01, 'dropout': 0.4, 'epochs': 30}": 0.23403918743133545,
+    "{'hidden': [128, 64], 'decay': 0.1, 'dropout': 0.4, 'epochs': 30}": 0.22763309478759766,
+    "{'hidden': [128, 64], 'decay': 0.01, 'dropout': 0.4, 'epochs': 80}": 0.2732824146747589,
+    "{'hidden': [128, 64], 'decay': 0.1, 'dropout': 0.4, 'epochs': 80}": 0.2654425948858261,
+    "{'hidden': [64], 'decay': 0.1, 'dropout': 0.3, 'epochs': 60}": 0.27522640228271483
+  },
+  "held_out_images": 500,
+  "tn_fp_fn_tp": [
+    329,
+    71,
+    14,
+    86
+  ],
+  "accuracy": 0.83,
+  "recall": 0.86,
+  "false_positive_rate": 0.1775,
+  "suggestions": {
+    "melt": 64,
+    "scratch": 30,
+    "missing_component": 21,
+    "bent": 10,
+    "contamination": 16,
+    "other": 4,
+    "extra_component": 5
+  },
+  "correct_suggestions": {
+    "melt": 26,
+    "scratch": 3,
+    "missing_component": 8,
+    "bent": 2,
+    "contamination": 8,
+    "other": 0,
+    "extra_component": 4
+  },
+  "typed_alerts": 150,
+  "correct_typed_alerts": 51,
+  "forest_for_comparison": {
+    "tn_fp_fn_tp": [
+      320,
+      80,
+      12,
+      88
+    ],
+    "accuracy": 0.816,
+    "recall": 0.88,
+    "false_positive_rate": 0.2,
+    "suggestions": {
+      "melt": 36,
+      "missing_component": 16,
+      "scratch": 4,
+      "extra_component": 5,
+      "contamination": 6
+    },
+    "correct_suggestions": {
+      "melt": 21,
+      "missing_component": 9,
+      "contamination": 5,
+      "extra_component": 3
+    }
+  },
+  "protocol": "Same partition, features and metrics as scripts/train_damage.py (forest)."
+}

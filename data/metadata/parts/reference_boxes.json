@@ -1,0 +1,63 @@
+{
+  "description": "Hand-annotated component boxes (x0, y0, x1, y1, full-resolution pixels) on one reference photo per VisA PCB family. Boxes are transferred to other photos of the same family after aligning each photo to its reference.",
+  "classes": ["background", "capacitor", "crystal", "ic", "led", "mounting_hole", "pin_header", "potentiometer",
+              "resistor", "through_hole_led", "ultrasonic_transducer", "usb_connector"],
+  "families": {
+    "pcb1": {
+      "reference": "pcb1/Data/Images/Normal/0000.JPG",
+      "board": [185, 315, 1150, 740],
+      "parts": [
+        ["ultrasonic_transducer", 220, 360, 570, 750],
+        ["ultrasonic_transducer", 775, 355, 1125, 745],
+        ["crystal", 555, 640, 785, 720],
+        ["pin_header", 565, 170, 770, 375],
+        ["mounting_hole", 190, 330, 235, 370],
+        ["mounting_hole", 1090, 330, 1135, 370],
+        ["mounting_hole", 190, 685, 235, 730],
+        ["mounting_hole", 1090, 685, 1135, 725]
+      ]
+    },
+    "pcb2": {
+      "reference": "pcb2/Data/Images/Normal/0000.JPG",
+      "board": [160, 310, 1145, 755],
+      "parts": [
+        ["resistor", 455, 378, 515, 410], ["resistor", 455, 428, 515, 460], ["capacitor", 455, 472, 515, 505],
+        ["resistor", 455, 518, 515, 550], ["capacitor", 455, 565, 515, 598], ["capacitor", 455, 612, 515, 645],
+        ["capacitor", 790, 378, 850, 412], ["resistor", 790, 428, 850, 462], ["capacitor", 790, 475, 850, 508],
+        ["resistor", 790, 520, 850, 552], ["capacitor", 790, 568, 850, 600], ["resistor", 790, 612, 850, 645],
+        ["ic", 180, 415, 335, 655], ["ic", 555, 460, 750, 620], ["ic", 940, 460, 1130, 620],
+        ["pin_header", 545, 185, 760, 375],
+        ["mounting_hole", 175, 335, 215, 370], ["mounting_hole", 1095, 335, 1135, 370],
+        ["mounting_hole", 175, 700, 215, 740], ["mounting_hole", 1095, 710, 1135, 745]
+      ]
+    },
+    "pcb3": {
+      "reference": "pcb3/Data/Images/Normal/0000.JPG",
+      "board": [375, 320, 1100, 650],
+      "parts": [
+        ["pin_header", 235, 390, 450, 570],
+        ["led", 500, 370, 585, 425], ["led", 500, 550, 585, 600],
+        ["resistor", 610, 375, 645, 455], ["resistor", 610, 535, 645, 595],
+        ["ic", 655, 335, 815, 465], ["potentiometer", 660, 465, 820, 635],
+        ["resistor", 865, 345, 940, 380], ["resistor", 865, 405, 940, 445], ["resistor", 865, 465, 940, 500],
+        ["capacitor", 865, 520, 940, 555], ["capacitor", 865, 585, 940, 620],
+        ["mounting_hole", 500, 440, 585, 520],
+        ["through_hole_led", 1125, 335, 1335, 470], ["through_hole_led", 1105, 500, 1305, 630]
+      ]
+    },
+    "pcb4": {
+      "reference": "pcb4/Data/Images/Normal/0000.JPG",
+      "board": [395, 230, 1120, 795],
+      "parts": [
+        ["usb_connector", 350, 375, 555, 625],
+        ["resistor", 725, 275, 780, 435], ["resistor", 850, 370, 895, 465], ["resistor", 930, 370, 975, 465],
+        ["resistor", 700, 715, 790, 760],
+        ["led", 855, 255, 900, 350], ["led", 935, 255, 980, 350],
+        ["ic", 815, 480, 995, 735],
+        ["capacitor", 725, 500, 785, 680], ["capacitor", 1010, 455, 1080, 600],
+        ["mounting_hole", 420, 250, 505, 330], ["mounting_hole", 1005, 255, 1090, 330],
+        ["mounting_hole", 420, 700, 505, 780], ["mounting_hole", 1005, 695, 1090, 780]
+      ]
+    }
+  }
+}

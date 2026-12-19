@@ -8,7 +8,8 @@ from zipfile import ZipFile, ZIP_DEFLATED
 root = Path(__file__).resolve().parents[1]
 destination = root / 'output/PCB_Project_Delivery.zip'
 files = []
-for name in ['app', 'scripts', 'tests', 'docs', 'reports', 'models/exp01', 'models/exp02',
+for name in ['app', 'scripts', 'tests', 'docs', 'reports', 'models/exp01', 'models/exp02', 'models/damage',
+             'models/board_cnn', 'models/damage_net', 'models/part_cnn', 'data/metadata/parts',
              'data/metadata/visa', '.github']:
     files.extend(p for p in (root / name).rglob('*') if p.is_file() and '__pycache__' not in p.parts)
 if (root / 'models/exp03/model.json').exists():

@@ -1,0 +1,17 @@
+{
+  "version": "visa-damage-v1",
+  "sha256": "93a456344dc44f1729edb4b0757a88c67eba4eb8cf5e663f17e0275a84b3cb08",
+  "labels": [
+    "bent",
+    "burnt",
+    "contamination",
+    "extra_component",
+    "melt",
+    "misplacement",
+    "missing_component",
+    "other",
+    "scratch"
+  ],
+  "source": "Amazon Science VisA, CC BY 4.0",
+  "requires": "exp01-rgb32-v1"
+}

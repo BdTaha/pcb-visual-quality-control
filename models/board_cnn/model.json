@@ -1,0 +1,33 @@
+{
+  "version": "board-cnn-v1",
+  "architecture": "SmallCNN",
+  "widths": [
+    16,
+    32,
+    64,
+    128
+  ],
+  "labels": [
+    "pcb1",
+    "pcb2",
+    "pcb3",
+    "pcb4"
+  ],
+  "resize": 144,
+  "image_size": 128,
+  "mean": [
+    0.2967,
+    0.385,
+    0.3519
+  ],
+  "std": [
+    0.1961,
+    0.1825,
+    0.2024
+  ],
+  "training": "Random initialization; VisA official-train normal photos; 8 epochs AdamW; crop/colour/noise augmentation.",
+  "source": "Amazon Science VisA, CC BY 4.0",
+  "sha256": "64685319771a6112ac726e2e1570712a3e71e7a37e4c4981407ab3e8fa6ee24a",
+  "parameters": 294516,
+  "pretrained_weights": null
+}

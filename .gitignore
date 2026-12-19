@@ -8,9 +8,17 @@ tmp/
 data/runtime/
 .env
 models/**/*.npz
+!models/exp01/pcb?.npz
+!models/exp02/pcb?.npz
+!models/damage/forest.npz
+!models/board_cnn/weights.npz
+!models/part_cnn/weights.npz
+!models/damage_net/*.npz
 models/**/*.pt
 models/cache/
 .pytest-runtime/
 .pytest_cache/
 .coverage
 output/*.zip
+data/parts/crops.npz
+data/cache/

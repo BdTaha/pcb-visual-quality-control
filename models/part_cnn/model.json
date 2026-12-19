@@ -1,0 +1,41 @@
+{
+  "version": "part-cnn-v1",
+  "architecture": "SmallCNN",
+  "widths": [
+    24,
+    48,
+    96,
+    192
+  ],
+  "labels": [
+    "background",
+    "capacitor",
+    "crystal",
+    "ic",
+    "led",
+    "mounting_hole",
+    "pin_header",
+    "potentiometer",
+    "resistor",
+    "through_hole_led",
+    "ultrasonic_transducer",
+    "usb_connector"
+  ],
+  "resize": 72,
+  "image_size": 64,
+  "mean": [
+    0.4091,
+    0.4898,
+    0.5198
+  ],
+  "std": [
+    0.2989,
+    0.249,
+    0.2554
+  ],
+  "training": "Random initialization; crops transferred from hand-annotated reference boards; 12 epochs AdamW, class-balanced loss, crop/flip/colour/noise augmentation.",
+  "source": "Amazon Science VisA, CC BY 4.0; component annotations by the project team",
+  "sha256": "b352b8af0274ff525f7732e0177d3a277eeff6d83e2360bd9cf3f1834116084c",
+  "parameters": 662772,
+  "pretrained_weights": null
+}

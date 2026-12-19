@@ -1,0 +1,41 @@
+{
+  "version": "damage-net-v1",
+  "architecture": "TabularNet",
+  "inputs": 160,
+  "outputs": 10,
+  "hidden": [
+    128,
+    64
+  ],
+  "dropout": 0.4,
+  "outputs_meaning": [
+    "damage",
+    "bent",
+    "burnt",
+    "contamination",
+    "extra_component",
+    "melt",
+    "misplacement",
+    "missing_component",
+    "other",
+    "scratch"
+  ],
+  "labels": [
+    "bent",
+    "burnt",
+    "contamination",
+    "extra_component",
+    "melt",
+    "misplacement",
+    "missing_component",
+    "other",
+    "scratch"
+  ],
+  "templates_sha256": "0ed99361aedd542794ef4e2aee0efd3e4fba7e73458a24448da819f960300f66",
+  "requires": "exp01-rgb32-v1",
+  "source": "Amazon Science VisA, CC BY 4.0",
+  "training": "Random initialization; 30 epochs AdamW; configuration chosen by 5-fold CV on training images.",
+  "sha256": "e107547701263becfb713d900d2b41482c2fdaacce38445aa222292bb6171ade",
+  "parameters": 29898,
+  "pretrained_weights": null
+}

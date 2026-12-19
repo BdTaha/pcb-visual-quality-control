@@ -6,6 +6,8 @@ from contextlib import closing
 from pathlib import Path
 from typing import Any
 
+JSON_FIELDS = ("localization", "assessment", "category_classification")
+
 
 class ReviewConflictError(Exception):
     """The inspection was reviewed after the client loaded it."""
@@ -51,6 +53,8 @@ class InspectionStore:
                 "review_revision": "INTEGER NOT NULL DEFAULT 0",
                 "batch_id": "TEXT REFERENCES batches(batch_id)",
                 "localization_json": "TEXT",
+                "assessment_json": "TEXT",
+                "category_classification_json": "TEXT",
                 "defect_type": "TEXT NOT NULL DEFAULT 'unspecified'",
                 "severity": "TEXT NOT NULL DEFAULT 'unspecified'",
             }.items():
@@ -84,16 +88,20 @@ class InspectionStore:
     def save(self, record: dict[str, Any]) -> None:
         with closing(sqlite3.connect(self.path, timeout=5)) as connection, connection:
             connection.execute("PRAGMA foreign_keys=ON")
-            record = {**record, "localization_json": json.dumps(record.get("localization")) if record.get("localization") else None}
+            record = record.copy()
+            for name in JSON_FIELDS:
+                record[name + "_json"] = json.dumps(record[name]) if record.get(name) else None
             connection.execute("""
                 INSERT INTO inspections (
                     inspection_id, created_at, category, status, decision, defect_score,
                     threshold, anomaly_detected, model_version, width, height, format,
-                    elapsed_ms, message, category_source, batch_id, localization_json
+                    elapsed_ms, message, category_source, batch_id, localization_json, assessment_json,
+                    category_classification_json
                 ) VALUES (
                     :inspection_id, :created_at, :category, :status, :decision, :defect_score,
                     :threshold, :anomaly_detected, :model_version, :width, :height, :format,
-                    :elapsed_ms, :message, :category_source, :batch_id, :localization_json
+                    :elapsed_ms, :message, :category_source, :batch_id, :localization_json, :assessment_json,
+                    :category_classification_json
                 )
             """, record)
 
@@ -160,7 +168,8 @@ class InspectionStore:
     @staticmethod
     def decode(row: sqlite3.Row) -> dict[str, Any]:
         result = dict(row)
-        result["localization"] = json.loads(result.pop("localization_json", None) or "null")
+        for name in JSON_FIELDS:
+            result[name] = json.loads(result.pop(name + "_json", None) or "null")
         return result
 
     def create_batch(self, batch_id: str, name: str, created_at: str) -> dict[str, Any]:

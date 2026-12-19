@@ -6,8 +6,9 @@ const button = document.querySelector('#submit');
 const category = document.querySelector('#category');
 let previewUrl;
 let renderedInspectionId = null;
+let partClassifierReady = false;
 const decisionNames = {accept: 'Accepted', reject: 'Rejected', needs_review: 'Needs further review'};
-const defectNames = {unspecified: 'Not classified', scratch: 'Scratch', crack: 'Crack', missing_component: 'Missing component', misplacement: 'Misplacement', contamination: 'Contamination', other: 'Other'};
+const defectNames = {unspecified: 'Not classified', scratch: 'Scratch', bent: 'Bent part', extra_component: 'Extra component', burnt: 'Burn mark', melt: 'Melting', crack: 'Crack', missing_component: 'Missing component', misplacement: 'Misplacement', contamination: 'Contamination', other: 'Other'};
 const severityNames = {unspecified: 'Not assigned', minor: 'Minor', major: 'Major', critical: 'Critical'};
 const uploadBatch = document.querySelector('#upload-batch');
 category.addEventListener('change', () => result.replaceChildren());
@@ -15,8 +16,9 @@ fetch('/api/health').then(response => {
   if (!response.ok) throw new Error('Health check failed');
   return response.json();
 }).then(data => {
+  partClassifierReady = Boolean(data.part_classifier && data.part_classifier !== 'none');
   document.querySelector('#model-status').textContent = data.available_categories.length
-    ? `Active detector: ${data.active_detector || 'exp01'}. Localization: ${data.localization_detector || 'none'}. Category references: ${data.available_categories.map(name => name.toUpperCase()).join(', ')}.`
+    ? `Active detector: ${data.active_detector || 'exp01'}. Damage classifier: ${data.damage_classifier || 'none'}. Localization: ${data.localization_detector || 'none'}. Board classifier: ${data.board_classifier || 'none'}. Component classifier: ${data.part_classifier || 'none'}. Category references: ${data.available_categories.map(name => name.toUpperCase()).join(', ')}.`
     : 'No baseline loaded. Image validation remains available; no prediction will be made.';
 }).catch(() => {
   document.querySelector('#model-status').textContent = 'Model availability could not be checked. Retry when the service is available.';
@@ -70,23 +72,81 @@ function showError(message) {
   result.replaceChildren(text);
 }
 
+function modelSummary(data) {
+  const assessment = data.assessment;
+  if (!assessment) {
+    if (data.anomaly_detected === null) return 'No prediction';
+    return data.anomaly_detected ? 'Above normal threshold' : 'Within normal threshold';
+  }
+  if (!assessment.damage_detected) return 'No damage detected';
+  return 'Damage suspected · ' + (defectNames[assessment.suggested_type] || 'Type uncertain');
+}
+
 function renderInspection(data) {
     renderedInspectionId = data.inspection_id;
+    const damaged = Boolean(data.anomaly_detected || data.assessment?.damage_detected);
+    const zones = damaged ? (data.localization?.regions || []) : [];
+    const defect = data.assessment?.suggested_type;
     const tag = document.createElement('p');
     tag.className = 'tag';
     tag.textContent = data.human_decision ? `Human decision: ${decisionNames[data.human_decision]}` : 'Awaiting human review';
-    const message = document.createElement('p'); message.textContent = `Model note: ${data.message}`;
+
+    // 1. Verdict in one line.
     const outcome = document.createElement('p');
-    outcome.className = 'outcome';
-    outcome.textContent = data.status !== 'placeholder'
-      ? (data.anomaly_detected ? 'Above normal threshold' : 'Within normal threshold')
-      : 'Image validated — no model prediction';
+    outcome.className = 'outcome ' + (data.anomaly_detected === null && !data.assessment ? '' : damaged ? 'suspect' : 'clear');
+    if (data.anomaly_detected === null && !data.assessment) outcome.textContent = 'No prediction available for this image.';
+    else if (!damaged) outcome.textContent = 'No damage found.';
+    else outcome.textContent = `Damage found · ${zones.length ? `${zones.length} zone${zones.length > 1 ? 's' : ''}` : 'zone could not be localized'}` +
+      (defect ? ` · likely ${defectNames[defect] || defect}` : '');
+    const board = document.createElement('p');
+    board.textContent = `Board: ${data.category.toUpperCase()}` + (data.category_classification
+      ? ` (recognized by our board model, ${(data.category_classification.confidence * 100).toFixed(1)}%)`
+      : data.category_source === 'automatic' ? ' (estimated)' : ' (selected manually)');
+    result.replaceChildren(tag, outcome, board);
+
+    // 2. Photo with the damaged zones outlined and numbered.
+    if (zones.length) {
+      const visual = document.createElement('div'); visual.className = 'zone-visual';
+      const photo = document.createElement('img');
+      if (previewUrl && !preview.hidden) { photo.src = previewUrl; photo.alt = 'Uploaded PCB with damaged zones outlined'; }
+      else { photo.src = data.localization.heatmap_data_url; photo.alt = 'Anomaly heatmap (original photo not retained) with damaged zones outlined'; }
+      visual.append(photo);
+      const list = document.createElement('ol'); list.className = 'zone-list';
+      zones.forEach((zone, index) => {
+        const box = document.createElement('div'); box.className = 'zone-box';
+        Object.assign(box.style, {left: `${zone.x * 100}%`, top: `${zone.y * 100}%`, width: `${zone.width * 100}%`, height: `${zone.height * 100}%`});
+        box.dataset.zone = String(index + 1); visual.append(box);
+        const item = document.createElement('li');
+        const name = zone.component === 'background' ? 'bare board or background' : (partNames[zone.component] || zone.component);
+        const confidence = `${((zone.component_confidence || 0) * 100).toFixed(0)}%`;
+        const part = !zone.component ? 'component classifier unavailable'
+          : zone.component_confidence >= .5 ? `on ${name} (${confidence})` : `component uncertain (best guess: ${name}, ${confidence})`;
+        item.textContent = `Zone ${index + 1}: ${part}` + (defect ? ` · suggested defect: ${defectNames[defect] || defect}` : '');
+        list.append(item);
+      });
+      const heading = document.createElement('h3'); heading.textContent = 'Damaged zones';
+      result.append(heading, visual, list);
+    } else if (damaged) {
+      const note = document.createElement('p'); note.className = 'muted';
+      note.textContent = 'The board looks damaged but no zone crossed the localization threshold. Inspect the whole board.';
+      result.append(note);
+    }
+
+    // 3. Everything else stays available but folded away.
+    const more = document.createElement('details'); more.className = 'more-details';
+    const summary = document.createElement('summary'); summary.textContent = 'Technical details';
+    const message = document.createElement('p'); message.textContent = `Model note: ${data.message}`;
+    if (data.assessment && data.assessment.damage_detected !== data.anomaly_detected) {
+      message.textContent += ' The RGB threshold and damage network disagree. Inspect the board closely.';
+    }
     const details = document.createElement('dl');
     const fields = [
       ['Recorded', new Date(data.created_at).toLocaleString()],
-      ['Category', `${data.category.toUpperCase()} · ${data.category_source === 'automatic' ? 'automatically estimated' : 'manually selected'}`],
       ['Model', data.model_version || 'Unavailable'],
-      ['Model recommendation', 'Manual review'],
+      ['Damage network', data.assessment ? `${data.assessment.version} · score ${data.assessment.damage_score.toFixed(3)}` : 'Unavailable for this inspection'],
+      ['RGB / anomaly alert', data.anomaly_detected === null ? 'Unavailable' : data.anomaly_detected ? 'Above threshold' : 'Within threshold'],
+      ['Anomaly score / threshold', data.defect_score === null ? 'Unavailable' : `${data.defect_score.toPrecision(6)} / ${data.threshold.toPrecision(6)}`],
+      ['Localization', data.localization ? `${(data.localization.flagged_area_fraction * 100).toFixed(2)}% of the map above pixel threshold` : 'Unavailable for this detector'],
       ['Human decision', decisionNames[data.human_decision] || 'Not recorded'],
       ['Reviewed', data.reviewed_at ? new Date(data.reviewed_at).toLocaleString() : 'Not yet reviewed'],
       ['Review comment', data.review_comment || 'No comment'],
@@ -94,9 +154,6 @@ function renderInspection(data) {
       ['Operator severity', severityNames[data.severity] || 'Not assigned'],
       ['Simulated batch', batchNames.get(data.batch_id) || data.batch_id || 'Unassigned'],
       ['Image', `${data.width} × ${data.height} · ${data.format}`],
-      ['Anomaly score', data.defect_score === null ? 'Unavailable' : data.defect_score.toPrecision(6)],
-      ['Normal threshold', data.threshold === null ? 'Unavailable' : data.threshold.toPrecision(6)],
-      ['Localization', data.localization ? `${(data.localization.flagged_area_fraction * 100).toFixed(2)}% of the map above pixel threshold` : 'Unavailable for this detector'],
       ['Processing time', `${data.elapsed_ms} ms`],
       ['Inspection ID', data.inspection_id],
     ];
@@ -105,20 +162,19 @@ function renderInspection(data) {
       const description = document.createElement('dd'); description.textContent = value;
       details.append(term, description);
     }
-    result.replaceChildren(tag, outcome, message, details);
+    more.append(summary, message, details);
     if (data.localization) {
-      const region = document.createElement('section');
-      const heading = document.createElement('h3'); heading.textContent = 'Estimated anomaly regions';
-      const visual = document.createElement('div'); visual.className = 'localization-visual';
-      const map = document.createElement('img'); map.alt = 'Anomaly heatmap: warmer colors indicate larger deviations from normal patches';
-      map.src = data.localization.heatmap_data_url;
-      if (previewUrl && !preview.hidden) {
-        const original = document.createElement('img'); original.alt = 'Current uploaded PCB'; original.src = previewUrl;
-        const overlay = document.createElement('img'); overlay.alt = 'Red overlay marks regions above the normal pixel threshold'; overlay.src = data.localization.overlay_data_url; overlay.className = 'anomaly-overlay';
-        visual.append(original, overlay);
-      } else { visual.append(map); }
+      const map = document.createElement('img'); map.className = 'heatmap'; map.src = data.localization.heatmap_data_url;
+      map.alt = 'Anomaly heatmap: warmer colors indicate larger deviations from normal patches';
       const note = document.createElement('p'); note.className = 'muted'; note.textContent = data.localization.notice;
-      region.append(heading, visual, note); result.append(region);
+      more.append(map, note);
+    }
+    result.append(more);
+    if (previewUrl && !preview.hidden && partClassifierReady) {
+      const manual = document.createElement('details'); manual.className = 'more-details';
+      const title = document.createElement('summary'); title.textContent = 'Identify another component by clicking';
+      manual.append(title, createPartInspector());
+      result.append(manual);
     }
     result.append(createReviewForm(data), createDecisionHistory(data.inspection_id));
 }
@@ -149,10 +205,19 @@ function createReviewForm(inspection) {
     select.value = current || 'unspecified'; label.append(select); return {label, select};
   }
   const defect = operatorSelect('operator-defect', 'Defect type (operator assessment)', defectNames, inspection.defect_type);
+  reviewForm.append(title, note, label, defect.label);
+  const suggestion = inspection.assessment?.suggested_type;
+  if (suggestion && defectNames[suggestion]) {
+    const use = document.createElement('button');
+    use.type = 'button';
+    use.textContent = 'Use suggested type: ' + defectNames[suggestion];
+    use.addEventListener('click', () => { defect.select.value = suggestion; });
+    reviewForm.append(use);
+  }
   const severity = operatorSelect('operator-severity', 'Severity (operator assessment)', severityNames, inspection.severity);
   const save = document.createElement('button'); save.type = 'submit'; save.textContent = 'Save human decision';
   const status = document.createElement('p'); status.setAttribute('role', 'status');
-  reviewForm.append(title, note, label, defect.label, severity.label, commentLabel, save, status);
+  reviewForm.append(severity.label, commentLabel, save, status);
   reviewForm.addEventListener('submit', async (event) => {
     event.preventDefault();
     if (!select.value) return;
@@ -248,7 +313,7 @@ async function loadHistory(offset) {
         new Date(inspection.created_at).toLocaleString(),
         `${inspection.category.toUpperCase()} · ${inspection.category_source === 'automatic' ? 'auto' : 'manual'}`,
         inspection.defect_score === null ? 'No prediction' : `${inspection.defect_score.toPrecision(6)} / ${inspection.threshold.toPrecision(6)}`,
-        inspection.anomaly_detected === null ? 'Validation only' : inspection.anomaly_detected ? 'Above threshold' : 'Within threshold',
+        modelSummary(inspection),
         decisionNames[inspection.human_decision] || 'Awaiting review',
         inspection.model_version || 'Unavailable',
       ];
@@ -344,7 +409,7 @@ async function loadQuality() {
     if (currentRequest !== qualityRequest) return;
     const summary = data.summary;
     const cards = document.querySelector('#quality-cards'); cards.replaceChildren();
-    for (const [label,value] of [['Inspections',summary.total],['Accepted',summary.accepted],['Rejected',summary.rejected],['Awaiting a decision',summary.pending],['Further review',summary.needs_review],['Human rejection rate',rate(summary.rejection_rate)],['Model alerts / scored',`${summary.model_alerts} / ${summary.scored}`],['Model alert rate',rate(summary.model_alert_rate)]]) {
+    for (const [label,value] of [['Inspections',summary.total],['Accepted',summary.accepted],['Rejected',summary.rejected],['Awaiting a decision',summary.pending],['Further review',summary.needs_review],['Human rejection rate',rate(summary.rejection_rate)],['Anomaly alerts / scored',`${summary.model_alerts} / ${summary.scored}`],['Anomaly alert rate',rate(summary.model_alert_rate)]]) {
       const card = document.createElement('div');card.className='metric';const number=document.createElement('strong');number.textContent=String(value);const title=document.createElement('span');title.textContent=label;card.append(number,title);cards.append(card);
     }
     const categoryBody=document.querySelector('#quality-category-body');categoryBody.replaceChildren();
@@ -358,13 +423,93 @@ async function loadQuality() {
       const row=document.createElement('tr');for(const value of [batch.name,batch.total,rate(batch.rejection_rate),rate(batch.model_alert_rate),batch.alerts.length]) {const cell=document.createElement('td');cell.textContent=String(value);row.append(cell);}batchBody.append(row);
       for(const alert of batch.alerts) {
         count++;const item=document.createElement('p');item.className='alert-item';
-        const metric=alert.metric==='rejection_rate'?'Human rejection rate':'Model alert rate';
+        const metric=alert.metric==='rejection_rate'?'Human rejection rate':'Anomaly alert rate';
         item.textContent=`${batch.name} (simulated) · ${alert.category.toUpperCase()} · ${metric}: ${rate(alert.current_rate)} ${alert.kind==='increase'?`increased from ${rate(alert.reference_rate)} in the previous simulated batch`:`exceeds the ${rate(alert.reference_rate)} alert limit`}. Sample: ${alert.sample_size}.`;
         alerts.append(item);
       }
     }
     if(!count) {const item=document.createElement('p');item.className='muted';item.textContent=`No threshold alert. At least ${data.alert_policy.minimum_per_category} relevant samples per category are required; this is not proof that quality is satisfactory.`;alerts.append(item);}
-    qualityStatus.textContent='Human rejection rate = rejected / (accepted + rejected). Model alert rate = flagged / scored inspections. Pending and further-review cases are excluded from final human decisions. Simulated sequence only.';
+    qualityStatus.textContent='Human rejection rate = rejected / (accepted + rejected). Anomaly alert rate = flagged / scored inspections using the original anomaly threshold, independent of the damage classifier. Pending and further-review cases are excluded from final human decisions. Simulated sequence only.';
   } catch(error) {if(currentRequest===qualityRequest) qualityStatus.textContent=error.message;}
 }
 loadBatches().then(loadQuality).catch(error=>{qualityStatus.textContent=error.message;});
+
+
+const partNames = {background: 'No component (bare board / background)', capacitor: 'Capacitor', crystal: 'Crystal oscillator', ic: 'Integrated circuit (IC)', led: 'SMD LED', mounting_hole: 'Mounting hole', pin_header: 'Pin header', potentiometer: 'Potentiometer', resistor: 'Resistor', through_hole_led: 'Through-hole LED / IR diode', ultrasonic_transducer: 'Ultrasonic transducer', usb_connector: 'USB connector'};
+
+function cropBlob(image, x, y, side) {
+  // Square crop in original-image pixels; areas outside the photo stay black, as in training.
+  const canvas = document.createElement('canvas'); canvas.width = 128; canvas.height = 128;
+  const context = canvas.getContext('2d'); context.fillStyle = '#000'; context.fillRect(0, 0, 128, 128);
+  context.drawImage(image, x - side / 2, y - side / 2, side, side, 0, 0, 128, 128);
+  return new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+}
+
+async function classifyBlob(blob) {
+  const body = new FormData(); body.append('file', blob, 'part.png');
+  const response = await fetch('/api/parts/classify', {method: 'POST', body, signal: AbortSignal.timeout(15000)});
+  const data = await response.json();
+  if (!response.ok) throw new Error(typeof data.detail === 'string' ? data.detail : 'Component could not be classified.');
+  return data;
+}
+
+function topParts(data, count = 3) {
+  return Object.entries(data.probabilities).sort((a, b) => b[1] - a[1]).slice(0, count)
+    .map(([name, p]) => `${partNames[name] || name} ${(p * 100).toFixed(1)}%`).join(' · ');
+}
+
+function createPartInspector() {
+  const section = document.createElement('section'); section.className = 'part-inspector';
+  const note = document.createElement('p'); note.className = 'muted';
+  note.textContent = 'Click a component on the photo. Our component CNN names it. It was trained on the four VisA board designs only, so treat answers on other boards as guesses.';
+  const sizeLabel = document.createElement('label'); sizeLabel.className = 'category'; sizeLabel.htmlFor = 'part-size';
+  sizeLabel.textContent = 'Selection size';
+  const size = document.createElement('input'); size.type = 'range'; size.id = 'part-size'; size.min = '3'; size.max = '30'; size.value = '9';
+  sizeLabel.append(size);
+  const stage = document.createElement('div'); stage.className = 'part-stage';
+  const photo = document.createElement('img'); photo.src = previewUrl; photo.alt = 'Uploaded PCB: click a component to identify it';
+  const marker = document.createElement('div'); marker.className = 'part-marker'; marker.hidden = true;
+  stage.append(photo, marker);
+  const answer = document.createElement('p'); answer.className = 'outcome'; answer.setAttribute('role', 'status');
+  answer.textContent = 'No component selected yet.';
+  const correction = document.createElement('div'); correction.className = 'inline-controls'; correction.hidden = true;
+  const correctLabel = document.createElement('label'); correctLabel.className = 'category'; correctLabel.htmlFor = 'part-correct';
+  correctLabel.textContent = 'Correct component type';
+  const correct = document.createElement('select'); correct.id = 'part-correct';
+  for (const [value, text] of Object.entries(partNames)) { const o = document.createElement('option'); o.value = value; o.textContent = text; correct.append(o); }
+  correctLabel.append(correct);
+  const saveExample = document.createElement('button'); saveExample.type = 'button'; saveExample.textContent = 'Save as training example';
+  const saveStatus = document.createElement('p'); saveStatus.setAttribute('role', 'status');
+  correction.append(correctLabel, saveExample);
+  let lastBlob = null;
+  photo.addEventListener('click', async (event) => {
+    const bounds = photo.getBoundingClientRect();
+    const fx = (event.clientX - bounds.left) / bounds.width, fy = (event.clientY - bounds.top) / bounds.height;
+    const side = Math.max(photo.naturalWidth, photo.naturalHeight) * Number(size.value) / 100;
+    marker.style.left = `${fx * 100}%`; marker.style.top = `${fy * 100}%`;
+    marker.style.width = `${side / photo.naturalWidth * 100}%`; marker.style.height = `${side / photo.naturalHeight * 100}%`;
+    marker.hidden = false;
+    answer.className = 'outcome'; answer.textContent = 'Classifying…'; saveStatus.textContent = '';
+    try {
+      lastBlob = await cropBlob(photo, fx * photo.naturalWidth, fy * photo.naturalHeight, side);
+      const data = await classifyBlob(lastBlob);
+      answer.textContent = `${partNames[data.label] || data.label} — ${(data.confidence * 100).toFixed(1)}% confidence. Alternatives: ${topParts(data)}`;
+      answer.classList.add(data.confidence >= .6 ? 'clear' : 'suspect');
+      correct.value = data.label; correction.hidden = false;
+    } catch (error) { answer.textContent = error instanceof TypeError ? 'Cannot reach the service.' : error.message; }
+  });
+  saveExample.addEventListener('click', async () => {
+    if (!lastBlob) return;
+    saveExample.disabled = true; saveStatus.textContent = 'Saving…';
+    try {
+      const body = new FormData(); body.append('file', lastBlob, 'part.png'); body.append('label', correct.value);
+      const response = await fetch('/api/parts/labels', {method: 'POST', body, signal: AbortSignal.timeout(15000)});
+      const data = await response.json();
+      if (!response.ok) throw new Error(typeof data.detail === 'string' ? data.detail : 'Example could not be saved.');
+      saveStatus.textContent = `Saved. ${data.examples_for_label} labelled example(s) for ${partNames[data.label] || data.label}; they are used the next time the component CNN is retrained.`;
+    } catch (error) { saveStatus.textContent = error instanceof TypeError ? 'Cannot reach the service.' : error.message; }
+    finally { saveExample.disabled = false; }
+  });
+  section.append(note, sizeLabel, stage, answer, correction, saveStatus);
+  return section;
+}

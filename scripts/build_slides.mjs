@@ -1,4 +1,4 @@
-// Local presentation authoring; requires the Codex bundled Artifact Tool runtime.
+// Local presentation authoring; requires the Artifact Tool runtime.
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import {pathToFileURL,fileURLToPath} from 'node:url';

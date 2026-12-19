@@ -1,0 +1,74 @@
+{
+  "version": "board-cnn-v1",
+  "parameters": 294516,
+  "labels": [
+    "pcb1",
+    "pcb2",
+    "pcb3",
+    "pcb4"
+  ],
+  "validation": {
+    "images": 360,
+    "correct": 360,
+    "accuracy": 1.0,
+    "confusion": [
+      [
+        90,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        90,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        90,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        90
+      ]
+    ]
+  },
+  "final_test": {
+    "images": 799,
+    "correct": 799,
+    "accuracy": 1.0,
+    "confusion": [
+      [
+        200,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        200,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        200,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        199
+      ]
+    ],
+    "defective_boards_correct": "399/399"
+  },
+  "protocol": "Fitted on official-train normals only; best epoch chosen on validation normals; final_test (400 normal + 399 defective historical images) evaluated once."
+}

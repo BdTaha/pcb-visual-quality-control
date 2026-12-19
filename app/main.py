@@ -19,20 +19,24 @@ from zipfile import BadZipFile
 from fastapi import FastAPI, Form, HTTPException, Query, Request, UploadFile
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
-from PIL import Image, UnidentifiedImageError
+from PIL import Image, ImageOps, UnidentifiedImageError
 from pydantic import BaseModel, ConfigDict, Field
 from starlette.concurrency import run_in_threadpool
 
 from app.baseline import CATEGORIES, Baseline
 from app.categorization import identify_and_score
+from app.damage import DamageModel, DamageNet
 from app.decision import LocalizedBaseline
 from app.highres import HighResolutionExtractor, HighResolutionModel
-from app.localization import localization_payload
+from app.localization import classify_regions, localization_payload
+from app.ournet import ImageClassifier
 from app.patchmodel import FeatureExtractor, PatchModel
 from app.quality import assess_batch, summarize
 from app.storage import InspectionStore, ReviewConflictError
 
 MAX_UPLOAD_BYTES = 5 * 1024 * 1024
+BOARD_VERSION = "board-cnn-v1"
+PART_VERSION = "part-cnn-v1"
 MAX_PIXELS = 16_000_000
 STATIC = Path(__file__).parent / "static"
 logger = logging.getLogger("uvicorn.error")
@@ -42,8 +46,12 @@ patch_models: dict[str, PatchModel] = {}
 Category = Literal["pcb1", "pcb2", "pcb3", "pcb4"]
 CategorySelection = Literal["auto", "pcb1", "pcb2", "pcb3", "pcb4"]
 HumanDecision = Literal["accept", "reject", "needs_review"]
-DefectType = Literal["unspecified", "scratch", "crack", "missing_component", "misplacement", "contamination", "other"]
+DefectType = Literal[
+    "unspecified", "scratch", "crack", "melt", "bent", "missing_component", "misplacement",
+    "contamination", "extra_component", "burnt", "other",
+]
 Severity = Literal["unspecified", "minor", "major", "critical"]
+PART_LABEL_DIRECTORY = Path(os.environ.get("PCB_PART_LABEL_DIR", str(STATIC.parent.parent / "data/runtime/part_labels")))
 store = InspectionStore(Path(os.environ.get("PCB_DB_PATH", str(STATIC.parent.parent / "data/runtime/inspections.sqlite3"))))
 
 
@@ -93,13 +101,54 @@ async def lifespan(application: FastAPI) -> AsyncIterator[None]:
                     patch_models.update({c: PatchModel(patch_directory, c, extractor) for c in CATEGORIES})
         except (OSError, ValueError, KeyError, RuntimeError):
             logger.warning("Patch detector unavailable; using RGB baseline when available.")
+    application.state.damage = None
+    if models and os.environ.get("PCB_DETECTOR", "auto") == "auto":
+        # Prefer our own network; the Extra Trees forest remains as a fallback.
+        loaders: list[tuple[Any, str]] = [(DamageNet, "damage_net"), (DamageModel, "damage")]
+        if os.environ.get("PCB_DAMAGE_MODEL") == "forest":
+            loaders.reverse()
+        for loader, folder in loaders:
+            try:
+                application.state.damage = loader(MODEL_DIRECTORY.parent / folder)
+                break
+            except (OSError, ValueError, KeyError, BadZipFile, EOFError, RuntimeError):
+                logger.warning("Damage classifier %s unavailable.", folder)
+    application.state.board_cnn = application.state.part_cnn = None
+    for name, folder, version in (("board_cnn", "board_cnn", BOARD_VERSION), ("part_cnn", "part_cnn", PART_VERSION)):
+        try:
+            setattr(application.state, name, ImageClassifier(MODEL_DIRECTORY.parent / folder, version))
+        except (OSError, ValueError, KeyError, BadZipFile, EOFError, RuntimeError):
+            logger.warning("%s classifier unavailable.", folder)
     yield
+    application.state.damage = application.state.board_cnn = application.state.part_cnn = None
     models.clear()
     patch_models.clear()
 
 
-app = FastAPI(title="PCB Quality Inspection", version="1.1.0", lifespan=lifespan)
+app = FastAPI(title="PCB Quality Inspection", version="1.3.0", lifespan=lifespan)
 app.mount("/static", StaticFiles(directory=STATIC), name="static")
+
+
+class DamageAssessment(BaseModel):
+    version: str
+    damage_detected: bool
+    damage_score: float = Field(ge=0, le=1)
+    suggested_type: DefectType | None
+
+
+class CategoryClassification(BaseModel):
+    version: str
+    label: Category
+    confidence: float = Field(ge=0, le=1)
+    probabilities: dict[str, float]
+
+
+class PartPrediction(BaseModel):
+    version: str
+    label: str
+    confidence: float = Field(ge=0, le=1)
+    probabilities: dict[str, float]
+    message: str = "Experimental component type from our CNN, trained on four VisA board designs only."
 
 
 class Inspection(BaseModel):
@@ -120,6 +169,8 @@ class Inspection(BaseModel):
     threshold: float | None = None
     anomaly_detected: bool | None = None
     model_version: str | None = None
+    assessment: DamageAssessment | None = None
+    category_classification: CategoryClassification | None = None
     localization: dict[str, Any] | None = None
     width: int
     height: int
@@ -169,7 +220,7 @@ class ReviewHistory(BaseModel):
 @app.middleware("http")
 async def limit_request(request: Request, call_next):  # type: ignore[no-untyped-def]
     """Bound the full multipart body, including requests without Content-Length."""
-    is_inspection = request.method == "POST" and request.url.path == "/api/inspect"
+    is_inspection = request.method == "POST" and request.url.path in {"/api/inspect", "/api/parts/classify", "/api/parts/labels"}
     is_review = (request.method == "POST" and (request.url.path == "/api/batches" or
                  (request.url.path.startswith("/api/inspections/") and request.url.path.endswith("/reviews"))))
     if is_inspection or is_review:
@@ -197,7 +248,10 @@ def health() -> dict[str, str | list[str]]:
         raise HTTPException(503, "Inspection storage is unavailable.")
     model_status = "ready" if len(models) == len(CATEGORIES) else "partial" if models else "not_loaded"
     return {"status": "ok", "model_status": model_status,
-            "available_categories": sorted(models), "storage_status": "ready", "version": "1.1.0",
+            "available_categories": sorted(models), "storage_status": "ready", "version": "1.3.0",
+            "damage_classifier": app.state.damage.version if app.state.damage else "none",
+            "board_classifier": BOARD_VERSION if app.state.board_cnn else "none",
+            "part_classifier": PART_VERSION if app.state.part_cnn else "none",
             "active_detector": "exp01" if patch_models and isinstance(next(iter(patch_models.values())), LocalizedBaseline)
             else str(next(iter(patch_models.values())).metadata["model_version"]).split("-")[0]
             if patch_models else "exp01" if models else "none",
@@ -316,6 +370,8 @@ async def inspect_image(file: UploadFile, category: Annotated[CategorySelection,
                         batch_id: Annotated[UUID | None, Form()] = None) -> Inspection:
     started = time.perf_counter()
     prediction = None
+    assessment = None
+    classification = None
     try:
         data = await file.read(MAX_UPLOAD_BYTES + 1)
     finally:
@@ -344,18 +400,29 @@ async def inspect_image(file: UploadFile, category: Annotated[CategorySelection,
                 image.verify()
             with Image.open(io.BytesIO(data)) as decoded:
                 decoded.load()
-                if category == "auto":
+                decoded_rgb = ImageOps.exif_transpose(decoded).convert("RGB")
+                if category == "auto" and app.state.board_cnn:
+                    classification = await run_in_threadpool(app.state.board_cnn.predict, decoded)
+                    selected_category: Category = classification["label"]
+                    if selected_category in models:
+                        prediction = await run_in_threadpool(models[selected_category].predict, decoded)
+                elif category == "auto":
                     try:
                         prediction = await run_in_threadpool(identify_and_score, decoded, models)
                     except ValueError:
                         raise HTTPException(503, "Automatic category selection is unavailable. Choose a known PCB category manually.") from None
-                    selected_category: Category = prediction["category"]
+                    selected_category = prediction["category"]
                 else:
                     selected_category = category
                     if category in models:
                         prediction = await run_in_threadpool(models[category].predict, decoded)
                 if selected_category in patch_models:
                     prediction = await run_in_threadpool(patch_models[selected_category].predict, decoded)
+                classifier = app.state.damage
+                if (classifier and prediction and prediction["model_version"].split("+")[0] == "exp01-rgb32-v1"
+                        and prediction["threshold"] > 0):
+                    ratio = prediction["anomaly_score"] / prediction["threshold"]
+                    assessment = await run_in_threadpool(classifier.predict, decoded, selected_category, ratio)
     except (Image.DecompressionBombError, Image.DecompressionBombWarning):
         raise HTTPException(413, "Image dimensions exceed the safety limit.") from None
     except (UnidentifiedImageError, OSError, ValueError, SyntaxError):
@@ -363,7 +430,7 @@ async def inspect_image(file: UploadFile, category: Annotated[CategorySelection,
     result = Inspection(
         inspection_id=str(uuid4()), width=width, height=height,
         created_at=datetime.now(UTC).isoformat(),
-        category=selected_category,
+        category=selected_category, assessment=assessment, category_classification=classification,
         batch_id=str(batch_id) if batch_id else None,
         category_source="automatic" if category == "auto" else "manual",
         format=str(image_format), elapsed_ms=round((time.perf_counter() - started) * 1000, 2),
@@ -376,11 +443,24 @@ async def inspect_image(file: UploadFile, category: Annotated[CategorySelection,
         result.model_version = prediction["model_version"]
         if "map" in prediction:
             result.localization = await run_in_threadpool(localization_payload, prediction)
+            if app.state.part_cnn and result.localization["regions"]:
+                result.localization["regions"] = await run_in_threadpool(
+                    classify_regions, decoded_rgb, result.localization["regions"], app.state.part_cnn)
         result.message = (
             "Experimental anomaly score, not a defect probability. Consult the frozen evaluation report "
             "for measured limitations. Manual review is required."
         )
-        if category == "auto":
+        if assessment:
+            result.message = (
+                "Experimental damage assessment. The classifier can miss defects or suggest the wrong type. "
+                "Check the board before recording your decision."
+            )
+        if classification:
+            result.message += (
+                f" Category recognized by our board CNN ({classification['confidence']:.0%} confidence). "
+                "Confirm the category; unsupported objects and unusual views may be misidentified."
+            )
+        elif category == "auto":
             result.message += (
                 " Category estimated from the closest normal reference among PCB1–PCB4. "
                 "Confirm the category; unsupported objects and unusual views may be misidentified."
@@ -396,3 +476,55 @@ async def inspect_image(file: UploadFile, category: Annotated[CategorySelection,
                             "model_version": result.model_version,
                             "elapsed_ms": result.elapsed_ms}))
     return result
+
+
+async def read_crop(file: UploadFile) -> Image.Image:
+    """Validate a JPEG/PNG crop of a board and return it decoded as RGB."""
+    try:
+        data = await file.read(MAX_UPLOAD_BYTES + 1)
+    finally:
+        await file.close()
+    if not data:
+        raise HTTPException(400, "The image is empty.")
+    if len(data) > MAX_UPLOAD_BYTES:
+        raise HTTPException(413, "Image exceeds 5 MiB.")
+    try:
+        with warnings.catch_warnings():
+            warnings.simplefilter("error", Image.DecompressionBombWarning)
+            with Image.open(io.BytesIO(data)) as image:
+                if image.format not in {"PNG", "JPEG"}:
+                    raise HTTPException(415, "Only JPEG and PNG images are supported.")
+                if image.width * image.height > MAX_PIXELS:
+                    raise HTTPException(413, "Image exceeds 16 million pixels.")
+                image.load()
+                return image.convert("RGB")
+    except (Image.DecompressionBombError, Image.DecompressionBombWarning):
+        raise HTTPException(413, "Image dimensions exceed the safety limit.") from None
+    except (UnidentifiedImageError, OSError, ValueError, SyntaxError):
+        raise HTTPException(415, "The file is not a readable JPEG or PNG image.") from None
+
+
+@app.post("/api/parts/classify", response_model=PartPrediction)
+async def classify_part(file: UploadFile) -> PartPrediction:
+    """Name the electronic component shown in a crop of a board photo (square crops work best)."""
+    if not app.state.part_cnn:
+        raise HTTPException(503, "The component classifier is not available.")
+    image = await read_crop(file)
+    return PartPrediction.model_validate(await run_in_threadpool(app.state.part_cnn.predict, image))
+
+
+@app.post("/api/parts/labels", status_code=201)
+async def label_part(file: UploadFile, label: Annotated[str, Form(pattern=r"^[a-z_]{2,40}$")]) -> dict[str, Any]:
+    """Save an operator-labelled crop as a training example for the next component classifier."""
+    if not app.state.part_cnn or label not in app.state.part_cnn.labels:
+        raise HTTPException(422, "Unknown component type.")
+    image = await read_crop(file)
+    image.thumbnail((256, 256))
+    directory = PART_LABEL_DIRECTORY / label
+    try:
+        directory.mkdir(parents=True, exist_ok=True)
+        image.save(directory / f"{uuid4()}.png")
+        count = len(list(directory.glob("*.png")))
+    except OSError:
+        raise HTTPException(503, "The labelled example could not be saved.") from None
+    return {"label": label, "examples_for_label": count}

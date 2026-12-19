@@ -35,6 +35,7 @@ def test_full_persistent_review_workflow(client):
     batch = client.post("/api/batches", json={"name": "Simulated verification batch"}).json()
     assert batch["is_simulated"] is True
     inspection = upload(client, batch_id=batch["batch_id"]).json()
+    assert inspection["assessment"] is None
     assert inspection["status"] == "placeholder" and inspection["defect_score"] is None
     path = f"/api/inspections/{inspection['inspection_id']}"
     assert client.get(path).json() == inspection
@@ -130,3 +131,44 @@ def test_batch_contract_and_statistics(client):
     assert client.get("/api/health").json()["storage_status"]=="ready"
     assert client.get("/").status_code==200
     assert client.get("/static/app.js").status_code==200
+
+
+def test_damage_assessment_is_advisory(client, tmp_path, monkeypatch):
+    import hashlib
+    import json
+    from types import SimpleNamespace
+
+    import numpy as np
+
+    from app.damage import SIZE, VERSION, DamageModel
+
+    # A single split on the normalized RGB score exercises both outcomes.
+    path = tmp_path / "forest.npz"
+    np.savez(path, templates=np.zeros((4, 2, SIZE, SIZE, 3), dtype=np.uint8),
+             nodes=np.array([[0, 1, 1, 2], [0, 0, 1, 1], [0, 0, 2, 2]]),
+             votes=np.array([[0, 0], [.1, .8], [.9, .8]]), roots=np.array([0]), labels=["bent"])
+    meta = {"version": VERSION, "sha256": hashlib.sha256(path.read_bytes()).hexdigest()}
+    (tmp_path / "model.json").write_text(json.dumps(meta))
+    classifier = DamageModel(tmp_path)
+    monkeypatch.setattr(main.app.state, "damage", classifier)
+    prediction = {"model_version": "exp01-rgb32-v1", "anomaly_score": .15, "threshold": .1,
+                  "anomaly_detected": True}
+    monkeypatch.setitem(main.models, "pcb1", SimpleNamespace(predict=lambda image: prediction))
+    record = upload(client).json()
+    assessment = record["assessment"]
+    assert assessment["damage_detected"] and assessment["suggested_type"] == "bent"
+    assert record["human_decision"] is None and record["defect_type"] == "unspecified"
+    assert client.get("/api/quality").json()["summary"]["final_decisions"] == 0
+    url = f"/api/inspections/{record['inspection_id']}"
+    reviewed = client.post(url + "/reviews", json={"human_decision": "accept", "expected_revision": 0}).json()
+    assert reviewed["human_decision"] == "accept" and reviewed["assessment"] == assessment
+    assert client.get(url).json()["assessment"] == assessment
+    assert client.get("/api/inspections").json()["items"][0]["assessment"] == assessment
+    classifier.votes[2, 1] = .2
+    assert upload(client).json()["assessment"]["suggested_type"] is None
+    prediction.update(anomaly_score=.04, anomaly_detected=False)
+    clear = upload(client).json()["assessment"]
+    assert not clear["damage_detected"] and clear["suggested_type"] is None
+    path.write_bytes(b"broken")
+    with pytest.raises(ValueError, match="checksum"):
+        DamageModel(tmp_path)

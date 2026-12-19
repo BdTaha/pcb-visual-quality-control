@@ -11,7 +11,7 @@
   <main>
     <p class="eyebrow">INSPECTION WORKSPACE</p>
     <h1>A closer look at every board.</h1>
-    <p class="intro">Upload a board image to estimate its category and compare it with normal references.</p>
+    <p class="intro">Upload a board photo. Damaged zones are outlined automatically, and our models name the component in each zone and the likely defect. Then record your decision.</p>
     <aside class="notice"><strong>Experimental inspection · Human decision required</strong><br>Scores are not defect probabilities. Review the evaluation report before interpreting results. Batch metadata is simulated.<p id="model-status" role="status">Checking model availability…</p></aside>
     <div class="workspace">
       <section class="panel">
@@ -53,8 +53,8 @@
       <p id="quality-status" role="status">Loading statistics…</p>
       <div id="quality-cards" class="metric-grid"></div>
       <div id="quality-alerts" aria-live="polite"></div>
-      <div class="table-scroll"><table><caption>Per-category totals for the selected scope</caption><thead><tr><th>Category</th><th>Inspections</th><th>Accepted</th><th>Rejected</th><th>Further review</th><th>Pending</th><th>Model alerts / scored</th></tr></thead><tbody id="quality-category-body"></tbody></table></div>
-      <div class="table-scroll"><table><caption>Simulated batches, newest first</caption><thead><tr><th>Batch</th><th>Total</th><th>Human rejection rate</th><th>Model alert rate</th><th>Alerts</th></tr></thead><tbody id="quality-batch-body"></tbody></table></div>
+      <div class="table-scroll"><table><caption>Per-category totals for the selected scope</caption><thead><tr><th>Category</th><th>Inspections</th><th>Accepted</th><th>Rejected</th><th>Further review</th><th>Pending</th><th>Anomaly alerts / scored</th></tr></thead><tbody id="quality-category-body"></tbody></table></div>
+      <div class="table-scroll"><table><caption>Simulated batches, newest first</caption><thead><tr><th>Batch</th><th>Total</th><th>Human rejection rate</th><th>Anomaly alert rate</th><th>Alerts</th></tr></thead><tbody id="quality-batch-body"></tbody></table></div>
     </section>
     <section class="panel history" aria-labelledby="history-title">
       <div class="history-header"><h2 id="history-title">Inspection history</h2><button id="refresh-history" type="button">Refresh</button></div>

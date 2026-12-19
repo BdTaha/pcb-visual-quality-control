@@ -1,10 +1,12 @@
 {
   "version": "1.1.0",
-  "sha256": "5413a1279d74100b224e3e13c9447baf2633dc2fe5a21dbe4ff757c46fa7cfa2",
+  "sha256": "c8ddb0c4393f921286d6d94612fa9f1684455956f1aa8b078c6be088752fc1f3",
   "slide_count": 12,
   "package_integrity": "pass",
   "layout_findings": 0,
   "first_party_import": true,
   "all_slides_visually_reviewed": true,
-  "native_powerpoint_execution_verified": false
+  "native_powerpoint_execution_verified": false,
+  "original_sha256": "5413a1279d74100b224e3e13c9447baf2633dc2fe5a21dbe4ff757c46fa7cfa2",
+  "publication_check": "Only theme labels changed. All slide XML and embedded media verified byte-identical to the reviewed original."
 }
